@@ -1,8 +1,7 @@
 name: Label pull requests
 
 on:
-  pull_request:
-  workflow_dispatch:
+  pull_request_target:
 
 # limit permissions
 permissions:
@@ -10,10 +9,10 @@ permissions:
   pull-requests: write
 
 jobs:
-  build:
+  labeler:
     runs-on: ubuntu-latest
     if: (github.actor != 'dependabot[bot]')
     steps:
-    - uses: actions/labeler@v5
+    - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7
       with:
-        repo-token: "${{ secrets.GITHUB_TOKEN }}"
+        sync-labels: false
