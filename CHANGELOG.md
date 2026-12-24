@@ -2,6 +2,150 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.17.0](https://github.com/andygrunwald/go-jira/compare/v1.16.1...v1.17.0) (2025-09-16)
+
+All changes in [#735](https://github.com/andygrunwald/go-jira/pull/735).
+
+### Breaking Changes
+
+* Minimum Go version increased from 1.15 to 1.21 (due to google/go-cmp dependency update)
+
+### Security
+
+* Updated github.com/golang-jwt/jwt/v4 v4.4.2 to v4.5.2 (CVE-2025-30204)
+
+### Maintenance
+
+* Replaced deprecated `ioutil.ReadFile` with `os.ReadFile`
+* Replaced deprecated `ioutil.ReadAll` with `io.ReadAll`
+* Replaced deprecated `ioutil.Discard` with `io.Discard`
+* Upgraded staticcheck v2022.1 to v2023.1
+* Code formatting updates (issue.go, metaissue.go, sprint.go)
+
+### Dependencies
+
+* github.com/google/go-cmp v0.5.8 to v0.7.0
+* github.com/golang-jwt/jwt/v4 v4.4.2 to v4.5.2
+
+### CI/CD
+
+* Upgraded actions/checkout from v3 to v5
+* Upgraded actions/setup-go from v3 to v6
+* Upgraded dominikh/staticcheck-action from v1.2 to v1.4
+
+## [1.16.1](https://github.com/andygrunwald/go-jira/compare/v1.16.0...v1.16.1) (2025-09-13)
+
+### Features
+
+* Added `IssueService.SearchV2JQL()` and `IssueService.SearchV2JQLWithContext()` to handle Atlassian's deprecation of `GET /rest/api/2/search` endpoint (effective October 31, 2024) ([#725](https://github.com/andygrunwald/go-jira/pull/725))
+
+*New contributor: @conor-naranjo*
+
+## [1.16.0](https://github.com/andygrunwald/go-jira/compare/v1.15.1...v1.16.0) (2022-07-08)
+
+### Features
+
+* Added example demonstrating how to add labels to issues ([#442](https://github.com/andygrunwald/go-jira/pull/442))
+
+### Maintenance
+
+* Test matrix expanded to include macOS ([#449](https://github.com/andygrunwald/go-jira/pull/449))
+* Deprecated Go v1.15 and Go v1.16; added Go v1.18 ([#449](https://github.com/andygrunwald/go-jira/pull/449))
+* Implemented nightly CI runs ([#449](https://github.com/andygrunwald/go-jira/pull/449))
+* Removed greetings workflow ([#450](https://github.com/andygrunwald/go-jira/pull/450))
+* Upgraded staticcheck action to v1.2.0 ([#451](https://github.com/andygrunwald/go-jira/pull/451))
+
+### Dependencies
+
+* github.com/golang-jwt/jwt/v4 v4.3.0 to v4.4.2 ([#443](https://github.com/andygrunwald/go-jira/pull/443), [#445](https://github.com/andygrunwald/go-jira/pull/445), [#464](https://github.com/andygrunwald/go-jira/pull/464))
+* github.com/google/go-cmp v0.5.7 to v0.5.8 ([#453](https://github.com/andygrunwald/go-jira/pull/453))
+* actions/checkout v2 to v3 ([#448](https://github.com/andygrunwald/go-jira/pull/448))
+* actions/cache v2 to v3.0.1 ([#447](https://github.com/andygrunwald/go-jira/pull/447))
+* actions/setup-go v2 to v3 ([#452](https://github.com/andygrunwald/go-jira/pull/452))
+
+*New contributor: @lucribas*
+
+## [1.15.1](https://github.com/andygrunwald/go-jira/compare/v1.15.0...v1.15.1) (2022-02-26)
+
+### Features
+
+* Added customer and request endpoints for Service Desk API ([#391](https://github.com/andygrunwald/go-jira/pull/391))
+* Added "environment" field to Issue struct ([#440](https://github.com/andygrunwald/go-jira/pull/440))
+* User module improvements ([#439](https://github.com/andygrunwald/go-jira/pull/439))
+
+### Bug Fixes
+
+* Added support for update section in DoTransitionWithPayload struct ([#423](https://github.com/andygrunwald/go-jira/pull/423))
+* Fixed resource leaks ([#399](https://github.com/andygrunwald/go-jira/pull/399))
+
+*New contributors: @CondensedTea, @nansuri, @metalbreeze, @iamjem, @dustin-decker*
+
+## [1.15.0](https://github.com/andygrunwald/go-jira/compare/v1.14.0...v1.15.0) (2022-02-18)
+
+### Features
+
+* Upgraded to JWT Library V4 ([#403](https://github.com/andygrunwald/go-jira/pull/403))
+* Added Bearer token support for OAuth 2.0 ([#397](https://github.com/andygrunwald/go-jira/pull/397))
+* Added Personal Access Token (PAT) authentication support ([#422](https://github.com/andygrunwald/go-jira/pull/422))
+* Added method for updating remote issue links by ID ([#411](https://github.com/andygrunwald/go-jira/pull/411))
+* Added support for ServiceDeskID as strings ([#419](https://github.com/andygrunwald/go-jira/pull/419))
+* Added missing min/max properties to BoardConfigurationColumn ([#430](https://github.com/andygrunwald/go-jira/pull/430))
+
+### Bug Fixes
+
+* Fixed missing struct omitempty tags in Parent struct ([#435](https://github.com/andygrunwald/go-jira/pull/435))
+
+### Documentation
+
+* Fixed import alias example in README ([#428](https://github.com/andygrunwald/go-jira/pull/428))
+
+### Dependencies
+
+* github.com/golang-jwt/jwt/v4 v4.1.0 to v4.3.0 ([#424](https://github.com/andygrunwald/go-jira/pull/424), [#438](https://github.com/andygrunwald/go-jira/pull/438))
+* github.com/google/go-cmp v0.5.6 to v0.5.7 ([#432](https://github.com/andygrunwald/go-jira/pull/432))
+
+## [1.14.0](https://github.com/andygrunwald/go-jira/compare/v1.13.0...v1.14.0) (2021-07-28)
+
+### Features
+
+* Added description field for component ([#365](https://github.com/andygrunwald/go-jira/pull/365))
+* Added Jira ServiceDesk support with organizations ([#342](https://github.com/andygrunwald/go-jira/pull/342))
+* Implemented delete issue link API ([#341](https://github.com/andygrunwald/go-jira/pull/341))
+* Added Items and Custom properties to FieldSchema ([#332](https://github.com/andygrunwald/go-jira/pull/332))
+* Added StartedAfter property to GetWorklogsQueryOptions ([#344](https://github.com/andygrunwald/go-jira/pull/344))
+
+### Bug Fixes
+
+* Fixed potential nil reference issues ([#342](https://github.com/andygrunwald/go-jira/pull/342))
+* Fixed context parameter propagation ([#363](https://github.com/andygrunwald/go-jira/pull/363))
+* Fixed variable total calculation in pagination example ([#354](https://github.com/andygrunwald/go-jira/pull/354))
+* Fixed boolean type handling for release versions ([#336](https://github.com/andygrunwald/go-jira/pull/336))
+* Fixed RemoteLinkStatus ([#303](https://github.com/andygrunwald/go-jira/pull/303))
+
+### Documentation
+
+* Updated examples to use accountID instead of deprecated username ([#374](https://github.com/andygrunwald/go-jira/pull/374))
+* Added example for creating issues with custom fields ([#358](https://github.com/andygrunwald/go-jira/pull/358))
+* Fixed examples/create response output ([#357](https://github.com/andygrunwald/go-jira/pull/357))
+* Added pagination example ([#354](https://github.com/andygrunwald/go-jira/pull/354))
+* Switched examples from deprecated terminal.ReadPassword to term.ReadPassword ([#359](https://github.com/andygrunwald/go-jira/pull/359))
+
+### Maintenance
+
+* CI/CD workflow cleanup ([#384](https://github.com/andygrunwald/go-jira/pull/384))
+* Added funding information ([#383](https://github.com/andygrunwald/go-jira/pull/383))
+* Upgraded to GitHub-native Dependabot ([#375](https://github.com/andygrunwald/go-jira/pull/375))
+* Resolved nogo tautological linting error ([#364](https://github.com/andygrunwald/go-jira/pull/364))
+* Updated Go versions in testing workflow ([#349](https://github.com/andygrunwald/go-jira/pull/349))
+
+### Dependencies
+
+* JWT library upgrade ([#387](https://github.com/andygrunwald/go-jira/pull/387))
+* github.com/google/go-cmp v0.3.0 to v0.5.6 ([#347](https://github.com/andygrunwald/go-jira/pull/347), [#360](https://github.com/andygrunwald/go-jira/pull/360), [#379](https://github.com/andygrunwald/go-jira/pull/379))
+* github.com/pkg/errors v0.8.0 to v0.9.1 ([#345](https://github.com/andygrunwald/go-jira/pull/345))
+* github.com/trivago/tgo v1.0.1 to v1.0.7 ([#346](https://github.com/andygrunwald/go-jira/pull/346))
+* github.com/fatih/structs v1.0.0 to v1.1.0 ([#348](https://github.com/andygrunwald/go-jira/pull/348))
+
 ## [1.13.0](https://github.com/andygrunwald/go-jira/compare/v1.11.1...v1.13.0) (2020-10-25)
 
 
