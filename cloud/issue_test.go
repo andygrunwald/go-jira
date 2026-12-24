@@ -689,158 +689,175 @@ func TestIssueService_DeleteLink(t *testing.T) {
 func TestIssueService_Search(t *testing.T) {
 	setup()
 	defer teardown()
-	testMux.HandleFunc("/rest/api/2/search", func(w http.ResponseWriter, r *http.Request) {
+	testMux.HandleFunc("/rest/api/2/search/jql", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
-		testRequestURL(t, r, "/rest/api/2/search?expand=foo&jql=type+%3D+Bug+and+Status+NOT+IN+%28Resolved%29&maxResults=40&startAt=1")
-		w.WriteHeader(http.StatusOK)
-		fmt.Fprint(w, `{"expand": "schema,names","startAt": 1,"maxResults": 40,"total": 6,"issues": [{"expand": "html","id": "10230","self": "http://kelpie9:8081/rest/api/2/issue/BULK-62","key": "BULK-62","fields": {"summary": "testing","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/5","id": "5","description": "The sub-task of the issue","iconUrl": "http://kelpie9:8081/images/icons/issue_subtask.gif","name": "Sub-task","subtask": true},"customfield_10071": null}},{"expand": "html","id": "10004","self": "http://kelpie9:8081/rest/api/2/issue/BULK-47","key": "BULK-47","fields": {"summary": "Cheese v1 2.0 issue","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/3","id": "3","description": "A task that needs to be done.","iconUrl": "http://kelpie9:8081/images/icons/task.gif","name": "Task","subtask": false}}}]}`)
+		testRequestParams(t, r, map[string]string{
+			"jql":           "type = Bug and Status NOT IN (Resolved)",
+			"nextPageToken": "page-2",
+			"maxResults":    "40",
+			"fields":        "summary,status",
+			"expand":        "names",
+		})
+		fmt.Fprint(w, `{"isLast":false,"nextPageToken":"page-3","issues":[{"id":"10230","key":"BULK-62","fields":{"summary":"testing","description":"plain text"}}]}`)
 	})
 
-	opt := &SearchOptions{StartAt: 1, MaxResults: 40, Expand: "foo"}
-	_, resp, err := testClient.Issue.Search(context.Background(), "type = Bug and Status NOT IN (Resolved)", opt)
-
-	if resp == nil {
-		t.Errorf("Response given: %+v", resp)
-	}
+	opt := &SearchOptionsV2{NextPageToken: "page-2", MaxResults: 40, Fields: []string{"summary", "status"}, Expand: "names"}
+	issues, resp, err := testClient.Issue.Search(context.Background(), "type = Bug and Status NOT IN (Resolved)", opt)
 	if err != nil {
-		t.Errorf("Error given: %s", err)
+		t.Fatalf("Error given: %s", err)
 	}
 
-	if resp.StartAt != 1 {
-		t.Errorf("StartAt should populate with 1, %v given", resp.StartAt)
+	if len(issues) != 1 || issues[0].Key != "BULK-62" || issues[0].Fields.Description != "plain text" {
+		t.Errorf("Unexpected issues: %+v", issues)
 	}
-	if resp.MaxResults != 40 {
-		t.Errorf("MaxResults should populate with 40, %v given", resp.MaxResults)
+	if resp.NextPageToken != "page-3" {
+		t.Errorf("NextPageToken should populate with page-3, %q given", resp.NextPageToken)
 	}
-	if resp.Total != 6 {
-		t.Errorf("Total should populate with 6, %v given", resp.Total)
+	if resp.IsLast {
+		t.Error("IsLast should be false")
 	}
 }
 
-func TestIssueService_SearchEmptyJQL(t *testing.T) {
-	setup()
-	defer teardown()
-	testMux.HandleFunc("/rest/api/2/search", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodGet)
-		testRequestURL(t, r, "/rest/api/2/search?expand=foo&maxResults=40&startAt=1")
-		w.WriteHeader(http.StatusOK)
-		fmt.Fprint(w, `{"expand": "schema,names","startAt": 1,"maxResults": 40,"total": 6,"issues": [{"expand": "html","id": "10230","self": "http://kelpie9:8081/rest/api/2/issue/BULK-62","key": "BULK-62","fields": {"summary": "testing","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/5","id": "5","description": "The sub-task of the issue","iconUrl": "http://kelpie9:8081/images/icons/issue_subtask.gif","name": "Sub-task","subtask": true},"customfield_10071": null}},{"expand": "html","id": "10004","self": "http://kelpie9:8081/rest/api/2/issue/BULK-47","key": "BULK-47","fields": {"summary": "Cheese v1 2.0 issue","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/3","id": "3","description": "A task that needs to be done.","iconUrl": "http://kelpie9:8081/images/icons/task.gif","name": "Task","subtask": false}}}]}`)
-	})
-
-	opt := &SearchOptions{StartAt: 1, MaxResults: 40, Expand: "foo"}
-	_, resp, err := testClient.Issue.Search(context.Background(), "", opt)
-
-	if resp == nil {
-		t.Errorf("Response given: %+v", resp)
-	}
-	if err != nil {
-		t.Errorf("Error given: %s", err)
+func TestIssueService_Search_DefaultFields(t *testing.T) {
+	tests := []struct {
+		name    string
+		options *SearchOptionsV2
+		want    map[string]string
+	}{
+		{"no options", nil, map[string]string{"jql": "something", "fields": "*navigable"}},
+		{"options without fields", &SearchOptionsV2{MaxResults: 10}, map[string]string{"jql": "something", "fields": "*navigable", "maxResults": "10"}},
 	}
 
-	if resp.StartAt != 1 {
-		t.Errorf("StartAt should populate with 1, %v given", resp.StartAt)
-	}
-	if resp.MaxResults != 40 {
-		t.Errorf("StartAt should populate with 40, %v given", resp.MaxResults)
-	}
-	if resp.Total != 6 {
-		t.Errorf("StartAt should populate with 6, %v given", resp.Total)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			setup()
+			defer teardown()
+			testMux.HandleFunc("/rest/api/2/search/jql", func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodGet)
+				testRequestParams(t, r, tt.want)
+				fmt.Fprint(w, `{"isLast":true,"issues":[]}`)
+			})
+
+			_, resp, err := testClient.Issue.Search(context.Background(), "something", tt.options)
+			if err != nil {
+				t.Fatalf("Error given: %s", err)
+			}
+			if !resp.IsLast {
+				t.Error("IsLast should be true")
+			}
+			if tt.options != nil && tt.options.Fields != nil {
+				t.Errorf("The options of the caller should not change, got fields %v", tt.options.Fields)
+			}
+		})
 	}
 }
 
-func TestIssueService_Search_WithoutPaging(t *testing.T) {
+func TestIssueService_Search_Error(t *testing.T) {
 	setup()
 	defer teardown()
-	testMux.HandleFunc("/rest/api/2/search", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodGet)
-		testRequestURL(t, r, "/rest/api/2/search?jql=something")
-		w.WriteHeader(http.StatusOK)
-		fmt.Fprint(w, `{"expand": "schema,names","startAt": 0,"maxResults": 50,"total": 6,"issues": [{"expand": "html","id": "10230","self": "http://kelpie9:8081/rest/api/2/issue/BULK-62","key": "BULK-62","fields": {"summary": "testing","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/5","id": "5","description": "The sub-task of the issue","iconUrl": "http://kelpie9:8081/images/icons/issue_subtask.gif","name": "Sub-task","subtask": true},"customfield_10071": null}},{"expand": "html","id": "10004","self": "http://kelpie9:8081/rest/api/2/issue/BULK-47","key": "BULK-47","fields": {"summary": "Cheese v1 2.0 issue","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/3","id": "3","description": "A task that needs to be done.","iconUrl": "http://kelpie9:8081/images/icons/task.gif","name": "Task","subtask": false}}}]}`)
+	testMux.HandleFunc("/rest/api/2/search/jql", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		fmt.Fprint(w, `{"errorMessages":["Unbounded JQL queries are not allowed here."],"errors":{}}`)
 	})
-	_, resp, err := testClient.Issue.Search(context.Background(), "something", nil)
 
-	if resp == nil {
-		t.Errorf("Response given: %+v", resp)
+	_, resp, err := testClient.Issue.Search(context.Background(), "", nil)
+	if err == nil || !strings.Contains(err.Error(), "Unbounded JQL queries") {
+		t.Errorf("Expected the Jira error message, got %v", err)
 	}
-	if err != nil {
-		t.Errorf("Error given: %s", err)
-	}
-
-	if resp.StartAt != 0 {
-		t.Errorf("StartAt should populate with 0, %v given", resp.StartAt)
-	}
-	if resp.MaxResults != 50 {
-		t.Errorf("StartAt should populate with 50, %v given", resp.MaxResults)
-	}
-	if resp.Total != 6 {
-		t.Errorf("StartAt should populate with 6, %v given", resp.Total)
+	if resp == nil || resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("Expected response with status code 400, got %v", resp)
 	}
 }
 
 func TestIssueService_SearchPages(t *testing.T) {
 	setup()
 	defer teardown()
-	testMux.HandleFunc("/rest/api/2/search", func(w http.ResponseWriter, r *http.Request) {
+	var tokens []string
+	testMux.HandleFunc("/rest/api/2/search/jql", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
-		if r.URL.String() == "/rest/api/2/search?expand=foo&jql=something&maxResults=2&startAt=1&validateQuery=warn" {
-			w.WriteHeader(http.StatusOK)
-			fmt.Fprint(w, `{"expand": "schema,names","startAt": 1,"maxResults": 2,"total": 6,"issues": [{"expand": "html","id": "10230","self": "http://kelpie9:8081/rest/api/2/issue/BULK-62","key": "BULK-62","fields": {"summary": "testing","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/5","id": "5","description": "The sub-task of the issue","iconUrl": "http://kelpie9:8081/images/icons/issue_subtask.gif","name": "Sub-task","subtask": true},"customfield_10071": null}},{"expand": "html","id": "10004","self": "http://kelpie9:8081/rest/api/2/issue/BULK-47","key": "BULK-47","fields": {"summary": "Cheese v1 2.0 issue","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/3","id": "3","description": "A task that needs to be done.","iconUrl": "http://kelpie9:8081/images/icons/task.gif","name": "Task","subtask": false}}}]}`)
-			return
-		} else if r.URL.String() == "/rest/api/2/search?expand=foo&jql=something&maxResults=2&startAt=3&validateQuery=warn" {
-			w.WriteHeader(http.StatusOK)
-			fmt.Fprint(w, `{"expand": "schema,names","startAt": 3,"maxResults": 2,"total": 6,"issues": [{"expand": "html","id": "10230","self": "http://kelpie9:8081/rest/api/2/issue/BULK-62","key": "BULK-62","fields": {"summary": "testing","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/5","id": "5","description": "The sub-task of the issue","iconUrl": "http://kelpie9:8081/images/icons/issue_subtask.gif","name": "Sub-task","subtask": true},"customfield_10071": null}},{"expand": "html","id": "10004","self": "http://kelpie9:8081/rest/api/2/issue/BULK-47","key": "BULK-47","fields": {"summary": "Cheese v1 2.0 issue","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/3","id": "3","description": "A task that needs to be done.","iconUrl": "http://kelpie9:8081/images/icons/task.gif","name": "Task","subtask": false}}}]}`)
-			return
-		} else if r.URL.String() == "/rest/api/2/search?expand=foo&jql=something&maxResults=2&startAt=5&validateQuery=warn" {
-			w.WriteHeader(http.StatusOK)
-			fmt.Fprint(w, `{"expand": "schema,names","startAt": 5,"maxResults": 2,"total": 6,"issues": [{"expand": "html","id": "10230","self": "http://kelpie9:8081/rest/api/2/issue/BULK-62","key": "BULK-62","fields": {"summary": "testing","timetracking": null,"issuetype": {"self": "http://kelpie9:8081/rest/api/2/issuetype/5","id": "5","description": "The sub-task of the issue","iconUrl": "http://kelpie9:8081/images/icons/issue_subtask.gif","name": "Sub-task","subtask": true},"customfield_10071": null}}]}`)
-			return
+		params := r.URL.Query()
+		if params.Get("jql") != "something" || params.Get("maxResults") != "2" || params.Get("fields") != "*navigable" {
+			t.Errorf("Unexpected URL: %v", r.URL)
 		}
 
-		t.Errorf("Unexpected URL: %v", r.URL)
+		token := params.Get("nextPageToken")
+		tokens = append(tokens, token)
+		switch token {
+		case "":
+			fmt.Fprint(w, `{"isLast":false,"nextPageToken":"page-2","issues":[{"id":"1","key":"A-1"},{"id":"2","key":"A-2"}]}`)
+		case "page-2":
+			// A page can be empty although more pages follow
+			fmt.Fprint(w, `{"isLast":false,"nextPageToken":"page-3","issues":[]}`)
+		case "page-3":
+			fmt.Fprint(w, `{"isLast":true,"issues":[{"id":"3","key":"A-3"}]}`)
+		default:
+			t.Errorf("Unexpected token: %q", token)
+			fmt.Fprint(w, `{"isLast":true,"issues":[]}`)
+		}
 	})
 
-	opt := &SearchOptions{StartAt: 1, MaxResults: 2, Expand: "foo", ValidateQuery: "warn"}
-	issues := make([]Issue, 0)
+	opt := &SearchOptionsV2{MaxResults: 2}
+	var keys []string
 	err := testClient.Issue.SearchPages(context.Background(), "something", opt, func(issue Issue) error {
-		issues = append(issues, issue)
+		keys = append(keys, issue.Key)
 		return nil
 	})
-
 	if err != nil {
 		t.Errorf("Error given: %s", err)
 	}
 
-	if len(issues) != 5 {
-		t.Errorf("Expected 5 issues, %v given", len(issues))
+	if want := []string{"A-1", "A-2", "A-3"}; !cmp.Equal(keys, want) {
+		t.Errorf("Expected issues %v, %v given", want, keys)
+	}
+	if want := []string{"", "page-2", "page-3"}; !cmp.Equal(tokens, want) {
+		t.Errorf("Expected tokens %v, %v given", want, tokens)
+	}
+	if opt.NextPageToken != "" {
+		t.Errorf("The options of the caller should not change, got token %q", opt.NextPageToken)
 	}
 }
 
 func TestIssueService_SearchPages_EmptyResult(t *testing.T) {
 	setup()
 	defer teardown()
-	testMux.HandleFunc("/rest/api/2/search", func(w http.ResponseWriter, r *http.Request) {
-		testMethod(t, r, http.MethodGet)
-		if r.URL.String() == "/rest/api/2/search?expand=foo&jql=something&maxResults=50&startAt=1&validateQuery=warn" {
-			w.WriteHeader(http.StatusOK)
-			// This is what Jira outputs when the &maxResult= issue occurs. It used to cause SearchPages to go into an endless loop.
-			fmt.Fprint(w, `{"expand": "schema,names","startAt": 0,"maxResults": 0,"total": 6,"issues": []}`)
-			return
-		}
-
-		t.Errorf("Unexpected URL: %v", r.URL)
+	requests := 0
+	testMux.HandleFunc("/rest/api/2/search/jql", func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		fmt.Fprint(w, `{"isLast":true,"issues":[]}`)
 	})
 
-	opt := &SearchOptions{StartAt: 1, MaxResults: 50, Expand: "foo", ValidateQuery: "warn"}
-	issues := make([]Issue, 0)
-	err := testClient.Issue.SearchPages(context.Background(), "something", opt, func(issue Issue) error {
-		issues = append(issues, issue)
+	err := testClient.Issue.SearchPages(context.Background(), "something", nil, func(issue Issue) error {
+		t.Errorf("Unexpected issue: %+v", issue)
 		return nil
 	})
-
 	if err != nil {
 		t.Errorf("Error given: %s", err)
 	}
+	if requests != 1 {
+		t.Errorf("Expected 1 request, %d given", requests)
+	}
+}
 
+func TestIssueService_SearchPages_CallbackError(t *testing.T) {
+	setup()
+	defer teardown()
+	testMux.HandleFunc("/rest/api/2/search/jql", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"isLast":false,"nextPageToken":"page-2","issues":[{"id":"1","key":"A-1"},{"id":"2","key":"A-2"}]}`)
+	})
+
+	calls := 0
+	want := fmt.Errorf("stop")
+	err := testClient.Issue.SearchPages(context.Background(), "something", nil, func(issue Issue) error {
+		calls++
+		return want
+	})
+	if err != want {
+		t.Errorf("Expected the callback error, got %v", err)
+	}
+	if calls != 1 {
+		t.Errorf("Expected 1 callback, %d given", calls)
+	}
 }
 
 func TestIssueService_GetCustomFields(t *testing.T) {

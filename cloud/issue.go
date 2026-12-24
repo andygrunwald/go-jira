@@ -585,15 +585,6 @@ type SearchOptionsV2 struct {
 	ReconcileIssues []int `url:"reconcileIssues,omitempty"`
 }
 
-// searchResult is only a small wrapper around the Search (with JQL) method
-// to be able to parse the results
-type searchResult struct {
-	Issues     []Issue `json:"issues" structs:"issues"`
-	StartAt    int     `json:"startAt" structs:"startAt"`
-	MaxResults int     `json:"maxResults" structs:"maxResults"`
-	Total      int     `json:"total" structs:"total"`
-}
-
 // searchResultV2 is only a small wrapper around the Jira Cloud-specific SearchV2 (with JQL) method
 // to be able to parse the results
 type searchResultV2 struct {
@@ -1180,52 +1171,22 @@ func (s *IssueService) AddLink(ctx context.Context, issueLink *IssueLink) (*Resp
 	return resp, err
 }
 
-// Search will search for tickets according to the jql
+// Search will search for tickets according to the jql.
 //
-// Jira API docs: https://developer.atlassian.com/jiradev/jira-apis/jira-rest-apis/jira-rest-api-tutorials/jira-rest-api-example-query-issues
+// If options.Fields is empty, all navigable fields are returned. This differs from SearchV2JQL, which returns only the issue IDs.
+// The result is paginated: Use Response.NextPageToken to request the next page, or SearchPages to get the issues of all pages.
 //
-// TODO Double check this method if this works as expected, is using the latest API and the response is complete
-// This double check effort is done for v2 - Remove this two lines if this is completed.
-func (s *IssueService) Search(ctx context.Context, jql string, options *SearchOptions) ([]Issue, *Response, error) {
-	u := url.URL{
-		Path: "rest/api/2/search",
-	}
-	uv := url.Values{}
-	if jql != "" {
-		uv.Add("jql", jql)
-	}
-
+// Jira API docs: https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issue-search/#api-rest-api-2-search-jql-get
+func (s *IssueService) Search(ctx context.Context, jql string, options *SearchOptionsV2) ([]Issue, *Response, error) {
+	opts := SearchOptionsV2{}
 	if options != nil {
-		if options.StartAt != 0 {
-			uv.Add("startAt", strconv.Itoa(options.StartAt))
-		}
-		if options.MaxResults != 0 {
-			uv.Add("maxResults", strconv.Itoa(options.MaxResults))
-		}
-		if options.Expand != "" {
-			uv.Add("expand", options.Expand)
-		}
-		if strings.Join(options.Fields, ",") != "" {
-			uv.Add("fields", strings.Join(options.Fields, ","))
-		}
-		if options.ValidateQuery != "" {
-			uv.Add("validateQuery", options.ValidateQuery)
-		}
+		opts = *options
+	}
+	if len(opts.Fields) == 0 {
+		opts.Fields = []string{"*navigable"}
 	}
 
-	u.RawQuery = uv.Encode()
-
-	req, err := s.client.NewRequest(ctx, http.MethodGet, u.String(), nil)
-	if err != nil {
-		return []Issue{}, nil, err
-	}
-
-	v := new(searchResult)
-	resp, err := s.client.Do(req, v)
-	if err != nil {
-		err = NewJiraError(resp, err)
-	}
-	return v.Issues, resp, err
+	return s.SearchV2JQL(ctx, jql, &opts)
 }
 
 // SearchV2JQL will search for tickets according to the jql for Jira Cloud
@@ -1296,34 +1257,23 @@ func (s *IssueService) SearchV2JQL(ctx context.Context, jql string, options *Sea
 	return v.Issues, resp, err
 }
 
-// SearchPages will get issues from all pages in a search
+// SearchPages will get issues from all pages in a search and calls f for each issue.
 //
-// Jira API docs: https://developer.atlassian.com/jiradev/jira-apis/jira-rest-apis/jira-rest-api-tutorials/jira-rest-api-example-query-issues
+// Like in Search, all navigable fields are returned if options.Fields is empty.
 //
-// TODO Double check this method if this works as expected, is using the latest API and the response is complete
-// This double check effort is done for v2 - Remove this two lines if this is completed.
-func (s *IssueService) SearchPages(ctx context.Context, jql string, options *SearchOptions, f func(Issue) error) error {
-	if options == nil {
-		options = &SearchOptions{
-			StartAt:    0,
-			MaxResults: 50,
-		}
-	}
-
-	if options.MaxResults == 0 {
-		options.MaxResults = 50
-	}
-
-	issues, resp, err := s.Search(ctx, jql, options)
-	if err != nil {
-		return err
-	}
-
-	if len(issues) == 0 {
-		return nil
+// Jira API docs: https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issue-search/#api-rest-api-2-search-jql-get
+func (s *IssueService) SearchPages(ctx context.Context, jql string, options *SearchOptionsV2, f func(Issue) error) error {
+	opts := SearchOptionsV2{}
+	if options != nil {
+		opts = *options
 	}
 
 	for {
+		issues, resp, err := s.Search(ctx, jql, &opts)
+		if err != nil {
+			return err
+		}
+
 		for _, issue := range issues {
 			err = f(issue)
 			if err != nil {
@@ -1331,15 +1281,11 @@ func (s *IssueService) SearchPages(ctx context.Context, jql string, options *Sea
 			}
 		}
 
-		if resp.StartAt+resp.MaxResults >= resp.Total {
+		// The last page has no token. A page without issues is not necessarily the last one.
+		if resp.NextPageToken == "" {
 			return nil
 		}
-
-		options.StartAt += resp.MaxResults
-		issues, resp, err = s.Search(ctx, jql, options)
-		if err != nil {
-			return err
-		}
+		opts.NextPageToken = resp.NextPageToken
 	}
 }
 

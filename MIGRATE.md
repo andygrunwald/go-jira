@@ -364,6 +364,26 @@ issue, resp, err := client.Issue.Update(ctx, issue, nil)
 issue, resp, err := client.Issue.Update(ctx, issue, opts)
 ```
 
+**`Search` / `SearchPages` use the new search endpoint (Cloud-only):**
+
+Atlassian is removing `/rest/api/2/search` from Jira Cloud. Both methods now use `/rest/api/2/search/jql` and take `SearchOptionsV2`:
+
+```go
+// v1.x
+issues, resp, err := client.Issue.Search(jql, &jira.SearchOptions{StartAt: 50, MaxResults: 50})
+
+// v2.0.0 (Cloud)
+issues, resp, err := client.Issue.Search(ctx, jql, &jira.SearchOptionsV2{NextPageToken: token, MaxResults: 50})
+token = resp.NextPageToken // Empty on the last page
+```
+
+* `StartAt` does not exist anymore. Pages are requested one after another with `NextPageToken`, or all at once with `SearchPages`.
+* `resp.StartAt`, `resp.MaxResults` and `resp.Total` are not set anymore.
+* `ValidateQuery` does not exist anymore.
+* Jira rejects queries without a search restriction, for example an empty JQL or only `order by key desc`.
+
+The On-Premise client is not affected.
+
 **`GetCreateMeta` / `GetCreateMetaWithOptions` merged:**
 
 ```go
