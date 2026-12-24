@@ -269,6 +269,51 @@ func TestAuthenticationService_GetUserInfo_Success(t *testing.T) {
 	}
 }
 
+func TestAuthenticationService_GetUserInfo_WithoutSessionAuth(t *testing.T) {
+	tests := []struct {
+		name     string
+		authType int
+	}{
+		{"auth handled by the HTTP client", 0},
+		{"basic auth", authTypeBasic},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			setup()
+			defer teardown()
+			testMux.HandleFunc("/rest/auth/1/session", func(w http.ResponseWriter, r *http.Request) {
+				testMethod(t, r, http.MethodGet)
+				testRequestURL(t, r, "/rest/auth/1/session")
+				fmt.Fprint(w, `{"self":"https://my.jira.com/rest/api/latest/user?username=foo","name":"foo"}`)
+			})
+			testClient.Authentication.authType = tt.authType
+
+			userinfo, err := testClient.Authentication.GetCurrentUser(context.Background())
+			if err != nil {
+				t.Fatalf("Nil error expect, received %s", err)
+			}
+			if userinfo.Name != "foo" {
+				t.Errorf("Expected user foo, got %s", userinfo.Name)
+			}
+		})
+	}
+}
+
+func TestAuthenticationService_GetUserInfo_SessionAuthWithoutSession(t *testing.T) {
+	setup()
+	defer teardown()
+	testMux.HandleFunc("/rest/auth/1/session", func(w http.ResponseWriter, r *http.Request) {
+		t.Error("Expected no request without a session")
+	})
+	testClient.Authentication.authType = authTypeSession
+
+	_, err := testClient.Authentication.GetCurrentUser(context.Background())
+	if err == nil {
+		t.Error("Expected error, got nil")
+	}
+}
+
 func TestAuthenticationService_Logout_Success(t *testing.T) {
 	setup()
 	defer teardown()
