@@ -566,6 +566,16 @@ type AddWorklogQueryOptions struct {
 	OverrideEditableFlag bool   `url:"overrideEditableFlag,omitempty"`
 }
 
+// DeleteWorklogQueryOptions specifies the optional parameters for DeleteWorklogRecord.
+type DeleteWorklogQueryOptions struct {
+	// AdjustEstimate defines how the remaining estimate is updated: "auto" (default), "new", "leave" or "manual".
+	AdjustEstimate string `url:"adjustEstimate,omitempty"`
+	// NewEstimate is required when AdjustEstimate is "new".
+	NewEstimate string `url:"newEstimate,omitempty"`
+	// IncreaseBy is required when AdjustEstimate is "manual".
+	IncreaseBy string `url:"increaseBy,omitempty"`
+}
+
 // CustomFields represents custom fields of Jira
 // This can heavily differ between Jira instances
 type CustomFields map[string]string
@@ -955,34 +965,32 @@ func (s *IssueService) DeleteComment(ctx context.Context, issueID, commentID str
 	return nil
 }
 
-// DeleteWorklogRecord Deletes a work log from an issueID.
+// DeleteWorklogRecord deletes a worklog from an issue.
+// Use WithQueryOptions with DeleteWorklogQueryOptions to control how the remaining estimate is updated.
 //
-// Jira API docs:https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-worklogs/#api-rest-api-3-issue-issueidorkey-worklog-id-delete
-//
-// TODO Double check this method if this works as expected, is using the latest API and the response is complete
-// This double check effort is done for v2 - Remove this two lines if this is completed.
-func (s *IssueService) DeleteWorklogRecord(ctx context.Context, issueID, worklogID string, options ...func(*http.Request) error) error {
+// Jira API docs: https://docs.atlassian.com/software/jira/docs/api/REST/9.12.0/#api/2/issue-deleteWorklog
+func (s *IssueService) DeleteWorklogRecord(ctx context.Context, issueID, worklogID string, options ...func(*http.Request) error) (*Response, error) {
 	apiEndpoint := fmt.Sprintf("rest/api/2/issue/%s/worklog/%s", issueID, worklogID)
 	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndpoint, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	for _, option := range options {
 		err = option(req)
 		if err != nil {
-			return err
+			return nil, err
 		}
 	}
 
 	resp, err := s.client.Do(req, nil)
 	if err != nil {
 		jerr := NewJiraError(resp, err)
-		return jerr
+		return resp, jerr
 	}
 	defer resp.Body.Close()
 
-	return nil
+	return resp, nil
 }
 
 // AddWorklogRecord adds a new worklog record to issueID.

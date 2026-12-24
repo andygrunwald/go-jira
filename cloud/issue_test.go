@@ -256,14 +256,66 @@ func TestIssueService_DeleteWorklogRecord(t *testing.T) {
 	testMux.HandleFunc("/rest/api/2/issue/10000/worklog/10001", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodDelete)
 		testRequestURL(t, r, "/rest/api/2/issue/10000/worklog/10001")
+		testRequestParams(t, r, map[string]string{})
 
 		w.WriteHeader(http.StatusNoContent)
-		fmt.Fprint(w, `{}`)
 	})
 
-	err := testClient.Issue.DeleteWorklogRecord(context.Background(), "10000", "10001")
+	resp, err := testClient.Issue.DeleteWorklogRecord(context.Background(), "10000", "10001")
 	if err != nil {
 		t.Errorf("Error given: %s", err)
+	}
+	if resp == nil || resp.StatusCode != http.StatusNoContent {
+		t.Errorf("Expected response with status code 204, got %v", resp)
+	}
+}
+
+func TestIssueService_DeleteWorklogRecord_WithOptions(t *testing.T) {
+	setup()
+	defer teardown()
+	testMux.HandleFunc("/rest/api/2/issue/10000/worklog/10001", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+		testRequestParams(t, r, map[string]string{
+			"notifyUsers":    "false",
+			"adjustEstimate": "manual",
+			"increaseBy":     "2h",
+		})
+
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	notifyUsers := false
+	options := &DeleteWorklogQueryOptions{
+		NotifyUsers:    &notifyUsers,
+		AdjustEstimate: "manual",
+		IncreaseBy:     "2h",
+	}
+	_, err := testClient.Issue.DeleteWorklogRecord(context.Background(), "10000", "10001", WithQueryOptions(options))
+	if err != nil {
+		t.Errorf("Error given: %s", err)
+	}
+}
+
+func TestIssueService_DeleteWorklogRecord_NotFound(t *testing.T) {
+	setup()
+	defer teardown()
+	testMux.HandleFunc("/rest/api/2/issue/10000/worklog/10001", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		fmt.Fprint(w, `{"errorMessages":["Cannot find worklog with id: '10001'."],"errors":{}}`)
+	})
+
+	resp, err := testClient.Issue.DeleteWorklogRecord(context.Background(), "10000", "10001")
+	if err == nil {
+		t.Fatal("Expected error, got nil")
+	}
+	if !strings.Contains(err.Error(), "Cannot find worklog") {
+		t.Errorf("Expected the Jira error message, got %q", err)
+	}
+	if resp == nil || resp.StatusCode != http.StatusNotFound {
+		t.Errorf("Expected response with status code 404, got %v", resp)
 	}
 }
 
