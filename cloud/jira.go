@@ -290,14 +290,10 @@ func newResponse(r *http.Response, v interface{}) *Response {
 	return resp
 }
 
-// Sets paging values if response json was parsed to searchResult type
+// Sets paging values if response json was parsed to a paginated result type
 // (can be extended with other types if they also need paging info)
 func (r *Response) populatePageValues(v interface{}) {
 	switch value := v.(type) {
-	case *searchResult:
-		r.StartAt = value.StartAt
-		r.MaxResults = value.MaxResults
-		r.Total = value.Total
 	case *searchResultV2:
 		r.IsLast = value.IsLast
 		r.NextPageToken = value.NextPageToken

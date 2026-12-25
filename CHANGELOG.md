@@ -31,6 +31,7 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * Cloud/User: Removed `User.ApplicationKeys`, added `User.Groups` and `User.ApplicationRoles` ([#585](https://github.com/andygrunwald/go-jira/pull/585))
 * Cloud/Group: Renamed `Group.Add` to `Group.AddUserByGroupName`
 * Cloud/Group: Renamed `Group.Remove` to `Group.RemoveUserByGroupName`
+* Cloud/Issue: `Issue.Search` and `Issue.SearchPages` use `/rest/api/2/search/jql`, because Atlassian is removing `/rest/api/2/search`. They take `SearchOptionsV2` and page with `NextPageToken`; `StartAt` and `Total` are not available anymore ([#738](https://github.com/andygrunwald/go-jira/issues/738))
 
 ### Features
 
@@ -54,6 +55,7 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * Cloud/Issue: `Issue.DownloadAttachment` uses the REST API endpoint `/rest/api/2/attachment/content` ([#685](https://github.com/andygrunwald/go-jira/pull/685))
 * README: Fixed all (broken) links
 * On-Premise/Authentication: `AcquireSessionCookie`, `Logout` and `GetCurrentUser` now close the response body when Jira responds with a non-2xx status code
+* On-Premise/Authentication: `GetCurrentUser` works with every authentication type, not only with session authentication ([#767](https://github.com/andygrunwald/go-jira/pull/767))
 
 ### API-Endpoints
 
