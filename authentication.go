@@ -169,7 +169,7 @@ func (s *AuthenticationService) GetCurrentUserWithContext(ctx context.Context) (
 	if s == nil {
 		return nil, fmt.Errorf("authentication Service is not instantiated")
 	}
-	if s.authType != authTypeSession || s.client.session == nil {
+	if s.authType == authTypeSession && s.client.session == nil {
 		return nil, fmt.Errorf("no user is authenticated yet")
 	}
 
