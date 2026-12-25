@@ -19,10 +19,10 @@ This package is not Jira API complete (yet), but you can call every API endpoint
 
 ## Requirements
 
-* Go >= 1.14
+* Go >= 1.21
 * Jira v6.3.4 & v7.1.2.
 
-Note that we also run our tests against 1.13, though only the last two versions
+Note that we run our tests against 1.21 and 1.22, though only the last two versions
 of Go are officially supported.
 
 ## Installation
@@ -33,13 +33,19 @@ It is go gettable
 go get github.com/andygrunwald/go-jira
 ```
 
-For stable versions you can use one of our tags with [gopkg.in](http://labix.org/gopkg.in). E.g.
+For a specific version you can use one of our tags. E.g.
+
+```bash
+go get github.com/andygrunwald/go-jira@v1.17.2
+```
+
+The import path is the same for all v1 versions:
 
 ```go
 package main
 
 import (
-	jira "gopkg.in/andygrunwald/go-jira.v1"
+	jira "github.com/andygrunwald/go-jira"
 )
 ...
 ```
