@@ -21,24 +21,38 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * `Issue.Update` has been removed and `Issue.UpdateWithOptions` has been renamed to `Issue.Update`
 * `Issue.GetCreateMeta` has been removed and `Issue.GetCreateMetaWithOptions` has been renamed to `Issue.GetCreateMeta`
 * `Project.GetList` has been removed and `Project.ListWithOptions` has been renamed to `Project.GetAll`
+* `Comment.Author`, `Comment.UpdateAuthor` and `Comment.Visibility` are pointers now. Empty values are no longer sent to Jira, which made `Issue.AddComment` fail ([#695](https://github.com/andygrunwald/go-jira/pull/695))
 * Cloud/Authentication: Removed `BearerAuthTransport`, because it was a (kind of) duplicate of `BasicAuthTransport`
 * Cloud/Authentication: Removed `PATAuthTransport`, because it was a (kind of) duplicate of `BasicAuthTransport`
 * Cloud/Authentication: `BasicAuthTransport.Password` was renamed to `BasicAuthTransport.APIToken`
 * Cloud/Authentication: Removes `CookieAuthTransport` and `AuthenticationService`, because this type of auth is not supported by the Jira cloud offering
 * Cloud/Component: The type `CreateComponentOptions` was renamed to `ComponentCreateOptions`
 * Cloud/User: Renamed `User.GetSelf` to `User.GetCurrentUser`
+* Cloud/User: Removed `User.ApplicationKeys`, added `User.Groups` and `User.ApplicationRoles` ([#585](https://github.com/andygrunwald/go-jira/pull/585))
 * Cloud/Group: Renamed `Group.Add` to `Group.AddUserByGroupName`
 * Cloud/Group: Renamed `Group.Remove` to `Group.RemoveUserByGroupName`
 * Cloud/Issue: `Issue.Search` and `Issue.SearchPages` use `/rest/api/2/search/jql`, because Atlassian is removing `/rest/api/2/search`. They take `SearchOptionsV2` and page with `NextPageToken`; `StartAt` and `Total` are not available anymore ([#738](https://github.com/andygrunwald/go-jira/issues/738))
 
 ### Features
 
+* `Issue.GetWorklogRecord` returns a single worklog of an issue ([#682](https://github.com/andygrunwald/go-jira/pull/682))
+* `Issue.DeleteWorklogRecord` deletes a worklog. `DeleteWorklogQueryOptions` controls the remaining estimate ([#683](https://github.com/andygrunwald/go-jira/pull/683))
+* Cloud/Issue: `IssueFields` has a `StatusCategoryChangeDate` field ([#650](https://github.com/andygrunwald/go-jira/pull/650))
+* `Comment` has a `Properties` field ([#329](https://github.com/andygrunwald/go-jira/issues/329))
+* Cloud/Issue: Added `Issue.SearchV2JQL` for the search endpoint `/rest/api/2/search/jql` ([#731](https://github.com/andygrunwald/go-jira/pull/731))
+* Cloud/User: `User.GetAllUsers` returns all users ([#736](https://github.com/andygrunwald/go-jira/pull/736))
+* Cloud/User: Exported `UserSearchParam`, `UserSearch` and `UserSearchF`, because they are part of public method signatures ([#633](https://github.com/andygrunwald/go-jira/pull/633))
+* Cloud/Component: Added `Component.Get` ([#583](https://github.com/andygrunwald/go-jira/pull/583))
+* Cloud/Board: `Board` has a `Location` field ([#587](https://github.com/andygrunwald/go-jira/pull/587)), `Sprint` has a `Goal` field ([#588](https://github.com/andygrunwald/go-jira/pull/588))
 * UserAgent: Client HTTP calls are now identifable via a User Agent. This user agent can be configured (default: `go-jira/2.0.0`)
 * The underlying used HTTP client for API calls can be retrieved via `client.Client()`
 * API-Version: Official support for Jira Cloud API in [version 3](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/)
 
 ### Bug Fixes
 
+* `IssueLinkType.GetList` reads the response format that Jira returns, instead of failing on every call ([#739](https://github.com/andygrunwald/go-jira/pull/739))
+* `IssueFields.Creator` uses the correct JSON name `creator` ([#698](https://github.com/andygrunwald/go-jira/pull/698))
+* Cloud/Issue: `Issue.DownloadAttachment` uses the REST API endpoint `/rest/api/2/attachment/content` ([#685](https://github.com/andygrunwald/go-jira/pull/685))
 * README: Fixed all (broken) links
 * On-Premise/Authentication: `AcquireSessionCookie`, `Logout` and `GetCurrentUser` now close the response body when Jira responds with a non-2xx status code
 * On-Premise/Authentication: `GetCurrentUser` works with every authentication type, not only with session authentication ([#767](https://github.com/andygrunwald/go-jira/pull/767))
@@ -52,6 +66,20 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * Replace all "GET", "POST", ... with http.MethodGet (and related) constants
 * Development: Added `make` commands to collect (unit) test coverage
 * Internal: Replaced `io.ReadAll` and `json.Unmarshal` with `json.NewDecoder`
+* Dependencies: Updated `github.com/golang-jwt/jwt` from v4 to v5 ([#754](https://github.com/andygrunwald/go-jira/pull/754))
+* Dependencies: Removed `golang.org/x/term`, because only the examples used it ([#709](https://github.com/andygrunwald/go-jira/pull/709))
+* CI: Tests run on Linux only. The Windows and macOS jobs have been removed ([#778](https://github.com/andygrunwald/go-jira/pull/778))
+
+## [1.17.1](https://github.com/andygrunwald/go-jira/compare/v1.17.0...v1.17.1) (UNRELEASED)
+
+### Bug Fixes
+
+* `AuthenticationService.GetCurrentUser()` works with every authentication type, not only with session authentication ([#767](https://github.com/andygrunwald/go-jira/pull/767))
+* `IssueLinkTypeService.GetList()` reads the response format that Jira returns, instead of failing on every call ([#740](https://github.com/andygrunwald/go-jira/issues/740))
+
+### CI/CD
+
+* Tests run on Linux only. The Windows and macOS jobs have been removed ([#779](https://github.com/andygrunwald/go-jira/pull/779))
 
 ## [1.17.0](https://github.com/andygrunwald/go-jira/compare/v1.16.1...v1.17.0) (2025-09-16)
 
