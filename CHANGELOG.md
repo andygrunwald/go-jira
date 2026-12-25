@@ -70,6 +70,12 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * Dependencies: Removed `golang.org/x/term`, because only the examples used it ([#709](https://github.com/andygrunwald/go-jira/pull/709))
 * CI: Tests run on Linux only. The Windows and macOS jobs have been removed ([#778](https://github.com/andygrunwald/go-jira/pull/778))
 
+## [1.17.2](https://github.com/andygrunwald/go-jira/compare/v1.17.1...v1.17.2) (2026-12-25)
+
+### Documentation
+
+* README: Replaced the import path `gopkg.in/andygrunwald/go-jira.v1`, which Go rejects, with `github.com/andygrunwald/go-jira` ([#782](https://github.com/andygrunwald/go-jira/pull/782))
+
 ## [1.17.1](https://github.com/andygrunwald/go-jira/compare/v1.17.0...v1.17.1) (2026-12-25)
 
 ### Bug Fixes
