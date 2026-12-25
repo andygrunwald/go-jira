@@ -1,6 +1,6 @@
 # go-jira
 
-[![GoDoc](https://pkg.go.dev/badge/github.com/andygrunwald/go-jira?utm_source=godoc)](https://pkg.go.dev/github.com/andygrunwald/go-jira)
+[![GoDoc](https://pkg.go.dev/badge/github.com/andygrunwald/go-jira/v2?utm_source=godoc)](https://pkg.go.dev/github.com/andygrunwald/go-jira/v2)
 [![Build Status](https://github.com/andygrunwald/go-jira/actions/workflows/testing.yml/badge.svg)](https://github.com/andygrunwald/go-jira/actions/workflows/testing.yml)
 [![Go Report Card](https://img.shields.io/badge/go%20report-A+-brightgreen.svg?style=flat)](https://goreportcard.com/report/github.com/andygrunwald/go-jira)
 
@@ -25,7 +25,8 @@ See our milestone [Road to v2](https://github.com/andygrunwald/go-jira/milestone
 Attention: The current `main` branch represents the v2 development version - we treat this version as unstable and breaking changes are expected.
 
 **If you want to stay more stable, please use v1.\*** - See our [releases](https://github.com/andygrunwald/go-jira/releases).
-Latest stable release: [v1.16.0](https://github.com/andygrunwald/go-jira/releases/tag/v1.16.0)
+You can find the latest stable release [here](https://github.com/andygrunwald/go-jira/releases/latest) and its documentation on [pkg.go.dev](https://pkg.go.dev/github.com/andygrunwald/go-jira).
+The installation and the examples below are for v2. See [MIGRATE.md](MIGRATE.md) for how to move from v1 to v2.
 
 ## Features
 
@@ -38,15 +39,27 @@ This package is not Jira API complete (yet), but you can call every API endpoint
 
 ## Requirements
 
-* Go >= 1.14
+* Go >= 1.21
 * Jira v6.3.4 & v7.1.2.
 
-Note that we also run our tests against 1.13, though only the last two versions
-of Go are officially supported.
+Note that we run our tests against the last two versions of Go, which are the officially supported ones.
 
 ## Installation
 
-It is go gettable
+It is go gettable. To install the development version of v2:
+
+```sh
+go get github.com/andygrunwald/go-jira/v2@main
+```
+
+v2 has one package for each kind of Jira. Import the one that matches your Jira:
+
+```go
+import jira "github.com/andygrunwald/go-jira/v2/cloud"     // Jira Cloud
+import jira "github.com/andygrunwald/go-jira/v2/onpremise" // Jira Server and Data Center (self-hosted)
+```
+
+To install the latest stable version (v1):
 
 ```sh
 go get github.com/andygrunwald/go-jira
@@ -54,14 +67,14 @@ go get github.com/andygrunwald/go-jira
 
 ## API
 
-Please have a look at the [GoDoc documentation](https://pkg.go.dev/github.com/andygrunwald/go-jira) for a detailed API description.
+Please have a look at the [GoDoc documentation](https://pkg.go.dev/github.com/andygrunwald/go-jira/v2) for a detailed API description.
 
 The [latest Jira REST API documentation](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/) was the base document for this package.
 
 ## Examples
 
 Further a few examples how the API can be used.
-A few more examples are available in the [GoDoc examples section](https://pkg.go.dev/github.com/andygrunwald/go-jira#section-directories).
+A few more examples are available in the [GoDoc examples section](https://pkg.go.dev/github.com/andygrunwald/go-jira/v2#section-directories).
 
 ### Get a single issue
 
@@ -71,13 +84,15 @@ Lets retrieve [MESOS-3325](https://issues.apache.org/jira/browse/MESOS-3325) fro
 package main
 
 import (
+	"context"
 	"fmt"
-	jira "github.com/andygrunwald/go-jira"
+
+	jira "github.com/andygrunwald/go-jira/v2/onpremise"
 )
 
 func main() {
-	jiraClient, _ := jira.NewClient(nil, "https://issues.apache.org/jira/")
-	issue, _, _ := jiraClient.Issue.Get("MESOS-3325", nil)
+	jiraClient, _ := jira.NewClient("https://issues.apache.org/jira/", nil)
+	issue, _, _ := jiraClient.Issue.Get(context.Background(), "MESOS-3325", nil)
 
 	fmt.Printf("%s: %+v\n", issue.Key, issue.Fields.Summary)
 	fmt.Printf("Type: %s\n", issue.Fields.Type.Name)
@@ -94,7 +109,7 @@ func main() {
 The `go-jira` library does not handle most authentication directly.  Instead, authentication should be handled within
 an `http.Client`. That client can then be passed into the `NewClient` function when creating a jira client.
 
-For convenience, capability for basic and cookie-based authentication is included in the main library.
+For convenience, capability for basic authentication is included in both packages. The `onpremise` package supports cookie-based authentication as well.
 
 #### Token (Jira on Atlassian Cloud)
 
@@ -106,12 +121,18 @@ A more thorough, [runnable example](cloud/examples/basic_auth/main.go) is provid
 func main() {
 	tp := jira.BasicAuthTransport{
 		Username: "<username>",
-		Password: "<api-token>",
+		APIToken: "<api-token>",
 	}
 
-	client, err := jira.NewClient(tp.Client(), "https://my.jira.com")
+	client, err := jira.NewClient("https://my-site.atlassian.net", tp.Client())
+	if err != nil {
+		panic(err)
+	}
 
-	u, _, err = client.User.GetCurrentUser(context.Background())
+	u, _, err := client.User.GetCurrentUser(context.Background())
+	if err != nil {
+		panic(err)
+	}
 
 	fmt.Printf("Email: %v\n", u.EmailAddress)
 	fmt.Println("Success!")
@@ -147,18 +168,20 @@ Example how to create an issue.
 package main
 
 import (
+	"context"
 	"fmt"
-	"github.com/andygrunwald/go-jira"
+
+	jira "github.com/andygrunwald/go-jira/v2/cloud"
 )
 
 func main() {
-	base := "https://my.jira.com"
+	base := "https://my-site.atlassian.net"
 	tp := jira.BasicAuthTransport{
 		Username: "username",
-		Password: "token",
+		APIToken: "token",
 	}
 
-	jiraClient, err := jira.NewClient(tp.Client(), base)
+	jiraClient, err := jira.NewClient(base, tp.Client())
 	if err != nil {
 		panic(err)
 	}
@@ -166,10 +189,10 @@ func main() {
 	i := jira.Issue{
 		Fields: &jira.IssueFields{
 			Assignee: &jira.User{
-				Name: "myuser",
+				AccountID: "my-user-account-id",
 			},
 			Reporter: &jira.User{
-				Name: "youruser",
+				AccountID: "your-user-account-id",
 			},
 			Description: "Test Issue",
 			Type: jira.IssueType{
@@ -181,7 +204,7 @@ func main() {
 			Summary: "Just a demo issue",
 		},
 	}
-	issue, _, err := jiraClient.Issue.Create(&i)
+	issue, _, err := jiraClient.Issue.Create(context.Background(), &i)
 	if err != nil {
 		panic(err)
 	}
@@ -198,29 +221,31 @@ This is how one can change an issue status. In this example, we change the issue
 package main
 
 import (
+	"context"
 	"fmt"
-	"github.com/andygrunwald/go-jira"
+
+	jira "github.com/andygrunwald/go-jira/v2/cloud"
 )
 
 func main() {
-        testIssueID := "FART-1"
-	base := "https://my.jira.com"
+	testIssueID := "FART-1"
+	base := "https://my-site.atlassian.net"
 	tp := jira.BasicAuthTransport{
 		Username: "username",
-		Password: "token",
+		APIToken: "token",
 	}
 
-	jiraClient, err := jira.NewClient(tp.Client(), base)
+	jiraClient, err := jira.NewClient(base, tp.Client())
 	if err != nil {
 		panic(err)
 	}
 
-	issue, _, _ := jiraClient.Issue.Get(testIssueID, nil)
+	issue, _, _ := jiraClient.Issue.Get(context.Background(), testIssueID, nil)
 	currentStatus := issue.Fields.Status.Name
 	fmt.Printf("Current status: %s\n", currentStatus)
 
 	var transitionID string
-	possibleTransitions, _, _ := jiraClient.Issue.GetTransitions(testIssueID)
+	possibleTransitions, _, _ := jiraClient.Issue.GetTransitions(context.Background(), testIssueID)
 	for _, v := range possibleTransitions {
 		if v.Name == "In Progress" {
 			transitionID = v.ID
@@ -228,8 +253,8 @@ func main() {
 		}
 	}
 
-	jiraClient.Issue.DoTransition(testIssueID, transitionID)
-	issue, _, _ = jiraClient.Issue.Get(testIssueID, nil)
+	jiraClient.Issue.DoTransition(context.Background(), testIssueID, transitionID)
+	issue, _, _ = jiraClient.Issue.Get(context.Background(), testIssueID, nil)
 	fmt.Printf("Status after transition: %+v\n", issue.Fields.Status.Name)
 }
 ```
@@ -251,19 +276,24 @@ Lets get all public projects of [Atlassian`s Jira instance](https://jira.atlassi
 package main
 
 import (
+	"context"
 	"fmt"
-	"github.com/andygrunwald/go-jira"
+
+	jira "github.com/andygrunwald/go-jira/v2/cloud"
 )
 
 func main() {
-	base := "https://my.jira.com"
+	base := "https://my-site.atlassian.net"
 	tp := jira.BasicAuthTransport{
 		Username: "username",
-		Password: "token",
+		APIToken: "token",
 	}
 
-	jiraClient, err := jira.NewClient(tp.Client(), base)
-	req, _ := jiraClient.NewRequest("GET", "rest/api/2/project", nil)
+	jiraClient, err := jira.NewClient(base, tp.Client())
+	if err != nil {
+		panic(err)
+	}
+	req, _ := jiraClient.NewRequest(context.Background(), "GET", "rest/api/2/project", nil)
 
 	projects := new([]jira.Project)
 	_, err = jiraClient.Do(req, projects)
