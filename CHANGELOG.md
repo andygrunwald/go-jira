@@ -9,6 +9,10 @@ All notable changes to this project will be documented in this file. See [standa
 * `AuthenticationService.GetCurrentUser()` works with every authentication type, not only with session authentication ([#767](https://github.com/andygrunwald/go-jira/pull/767))
 * `IssueLinkTypeService.GetList()` reads the response format that Jira returns, instead of failing on every call ([#740](https://github.com/andygrunwald/go-jira/issues/740))
 
+### CI/CD
+
+* Tests run on Linux only. The Windows and macOS jobs have been removed ([#779](https://github.com/andygrunwald/go-jira/pull/779))
+
 ## [1.17.0](https://github.com/andygrunwald/go-jira/compare/v1.16.1...v1.17.0) (2025-09-16)
 
 All changes in [#735](https://github.com/andygrunwald/go-jira/pull/735).
