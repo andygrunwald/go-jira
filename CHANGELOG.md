@@ -68,6 +68,7 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * Internal: Replaced `io.ReadAll` and `json.Unmarshal` with `json.NewDecoder`
 * Dependencies: Updated `github.com/golang-jwt/jwt` from v4 to v5 ([#754](https://github.com/andygrunwald/go-jira/pull/754))
 * Dependencies: Removed `golang.org/x/term`, because only the examples used it ([#709](https://github.com/andygrunwald/go-jira/pull/709))
+* CI: Tests run on Linux only. The Windows and macOS jobs have been removed ([#778](https://github.com/andygrunwald/go-jira/pull/778))
 
 ## [1.17.1](https://github.com/andygrunwald/go-jira/compare/v1.17.0...v1.17.1) (UNRELEASED)
 
@@ -75,6 +76,10 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 
 * `AuthenticationService.GetCurrentUser()` works with every authentication type, not only with session authentication ([#767](https://github.com/andygrunwald/go-jira/pull/767))
 * `IssueLinkTypeService.GetList()` reads the response format that Jira returns, instead of failing on every call ([#740](https://github.com/andygrunwald/go-jira/issues/740))
+
+### CI/CD
+
+* Tests run on Linux only. The Windows and macOS jobs have been removed ([#779](https://github.com/andygrunwald/go-jira/pull/779))
 
 ## [1.17.0](https://github.com/andygrunwald/go-jira/compare/v1.16.1...v1.17.0) (2025-09-16)
 
