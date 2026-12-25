@@ -1383,20 +1383,16 @@ func InitIssueWithMetaAndFields(metaProject *MetaProject, metaIssuetype *MetaIss
 	return issue, nil
 }
 
-// Delete will delete a specified issue.
+// Delete will delete a specified issue and its subtasks.
 // Caller must close resp.Body
 //
 // TODO Double check this method if this works as expected, is using the latest API and the response is complete
 // This double check effort is done for v2 - Remove this two lines if this is completed.
 func (s *IssueService) Delete(ctx context.Context, issueID string) (*Response, error) {
-	apiEndpoint := fmt.Sprintf("rest/api/2/issue/%s", issueID)
-
 	// to enable deletion of subtasks; without this, the request will fail if the issue has subtasks
-	deletePayload := make(map[string]interface{})
-	deletePayload["deleteSubtasks"] = "true"
-	content, _ := json.Marshal(deletePayload)
+	apiEndpoint := fmt.Sprintf("rest/api/2/issue/%s?deleteSubtasks=true", issueID)
 
-	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndpoint, content)
+	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndpoint, nil)
 	if err != nil {
 		return nil, err
 	}

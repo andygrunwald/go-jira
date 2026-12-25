@@ -1529,7 +1529,7 @@ func TestIssueService_Delete(t *testing.T) {
 	defer teardown()
 	testMux.HandleFunc("/rest/api/2/issue/10002", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodDelete)
-		testRequestURL(t, r, "/rest/api/2/issue/10002")
+		testRequestURL(t, r, "/rest/api/2/issue/10002?deleteSubtasks=true")
 
 		w.WriteHeader(http.StatusNoContent)
 		fmt.Fprint(w, `{}`)
