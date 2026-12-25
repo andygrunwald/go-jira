@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## [1.17.3](https://github.com/andygrunwald/go-jira/compare/v1.17.2...v1.17.3) (UNRELEASED)
+## [1.17.3](https://github.com/andygrunwald/go-jira/compare/v1.17.2...v1.17.3) (2026-12-25)
 
 ### Bug Fixes
 
