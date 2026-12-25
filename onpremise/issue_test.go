@@ -1757,6 +1757,31 @@ func TestIssueService_GetWorklogRecord(t *testing.T) {
 	}
 }
 
+func TestIssueService_RemoveWatcher(t *testing.T) {
+	setup()
+	defer teardown()
+	testMux.HandleFunc("/rest/api/2/issue/10002/watchers", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodDelete)
+		testRequestParams(t, r, map[string]string{"username": "fred+a&b@example.com"})
+
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Errorf("Error given: %s", err)
+		}
+		if len(body) != 0 {
+			t.Errorf("Expected an empty request body, got: %s", body)
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	resp, err := testClient.Issue.RemoveWatcher(context.Background(), "10002", "fred+a&b@example.com")
+	if err != nil {
+		t.Fatalf("Error given: %s", err)
+	}
+	defer resp.Body.Close()
+}
+
 func TestIssueService_GetWatchers(t *testing.T) {
 	setup()
 	defer teardown()

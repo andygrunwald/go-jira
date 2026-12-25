@@ -53,6 +53,7 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * `IssueLinkType.GetList` reads the response format that Jira returns, instead of failing on every call ([#739](https://github.com/andygrunwald/go-jira/pull/739))
 * `IssueFields.Creator` uses the correct JSON name `creator` ([#698](https://github.com/andygrunwald/go-jira/pull/698))
 * Cloud/Issue: `Issue.DownloadAttachment` uses the REST API endpoint `/rest/api/2/attachment/content` ([#685](https://github.com/andygrunwald/go-jira/pull/685))
+* `Issue.RemoveWatcher` sends the user as query parameter, instead of failing with status code 400. The Cloud client expects an account ID, the On-Premise client a username ([#624](https://github.com/andygrunwald/go-jira/issues/624))
 * README: Fixed all (broken) links
 * README: The installation and the examples show v2, and the minimum Go version is 1.21
 * On-Premise/Authentication: `AcquireSessionCookie`, `Logout` and `GetCurrentUser` now close the response body when Jira responds with a non-2xx status code
