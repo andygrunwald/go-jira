@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. See [standa
 ### Documentation
 
 * README: Replaced the import path `gopkg.in/andygrunwald/go-jira.v1`, which Go rejects, with `github.com/andygrunwald/go-jira` ([#782](https://github.com/andygrunwald/go-jira/pull/782))
+* README: Corrected the minimum Go version to 1.21 ([#782](https://github.com/andygrunwald/go-jira/pull/782))
 
 ## [1.17.1](https://github.com/andygrunwald/go-jira/compare/v1.17.0...v1.17.1) (2026-12-25)
 
