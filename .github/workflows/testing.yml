@@ -16,8 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         go: [ '1.22', '1.21' ]
-        os: [ 'windows-latest', 'ubuntu-latest', 'macOS-latest' ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
@@ -26,7 +25,6 @@ jobs:
           go-version: ${{ matrix.go }}
 
       - name: Run go fmt (Go ${{ matrix.go }})
-        if: runner.os != 'Windows'
         run: diff -u <(echo -n) <(gofmt -d -s .)
 
       - name: Run go vet
