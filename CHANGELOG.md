@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.17.3](https://github.com/andygrunwald/go-jira/compare/v1.17.2...v1.17.3) (UNRELEASED)
+
+### Bug Fixes
+
+* `IssueService.GetWatchers()` no longer panics for watchers without an account ID, which affected every issue with watchers on Jira Server and Data Center ([#743](https://github.com/andygrunwald/go-jira/issues/743))
+
 ## [1.17.2](https://github.com/andygrunwald/go-jira/compare/v1.17.1...v1.17.2) (2026-12-25)
 
 ### Documentation
