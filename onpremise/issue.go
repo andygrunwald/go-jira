@@ -1478,9 +1478,9 @@ func (s *IssueService) AddWatcher(ctx context.Context, issueID string, userName 
 // TODO Double check this method if this works as expected, is using the latest API and the response is complete
 // This double check effort is done for v2 - Remove this two lines if this is completed.
 func (s *IssueService) RemoveWatcher(ctx context.Context, issueID string, userName string) (*Response, error) {
-	apiEndPoint := fmt.Sprintf("rest/api/2/issue/%s/watchers", issueID)
+	apiEndPoint := fmt.Sprintf("rest/api/2/issue/%s/watchers?username=%s", issueID, url.QueryEscape(userName))
 
-	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndPoint, userName)
+	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndPoint, nil)
 	if err != nil {
 		return nil, err
 	}

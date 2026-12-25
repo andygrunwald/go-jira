@@ -1563,17 +1563,17 @@ func (s *IssueService) AddWatcher(ctx context.Context, issueID string, userName 
 	return resp, err
 }
 
-// RemoveWatcher removes given user from given issue
+// RemoveWatcher removes the user with the given account ID from the given issue
 //
-// Jira API docs: https://docs.atlassian.com/software/jira/docs/api/REST/latest/#api/2/issue-removeWatcher
+// Jira API docs: https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issue-watchers/#api-rest-api-2-issue-issueidorkey-watchers-delete
 // Caller must close resp.Body
 //
 // TODO Double check this method if this works as expected, is using the latest API and the response is complete
 // This double check effort is done for v2 - Remove this two lines if this is completed.
-func (s *IssueService) RemoveWatcher(ctx context.Context, issueID string, userName string) (*Response, error) {
-	apiEndPoint := fmt.Sprintf("rest/api/2/issue/%s/watchers", issueID)
+func (s *IssueService) RemoveWatcher(ctx context.Context, issueID string, accountID string) (*Response, error) {
+	apiEndPoint := fmt.Sprintf("rest/api/2/issue/%s/watchers?accountId=%s", issueID, url.QueryEscape(accountID))
 
-	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndPoint, userName)
+	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndPoint, nil)
 	if err != nil {
 		return nil, err
 	}
