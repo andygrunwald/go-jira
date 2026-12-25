@@ -24,12 +24,16 @@ func (s *IssueLinkTypeService) GetListWithContext(ctx context.Context) ([]IssueL
 		return nil, nil, err
 	}
 
-	linkTypeList := []IssueLinkType{}
+	type issueTypesRet struct {
+		IssueLinkTypes []IssueLinkType `json:"issueLinkTypes"`
+	}
+
+	linkTypeList := issueTypesRet{}
 	resp, err := s.client.Do(req, &linkTypeList)
 	if err != nil {
 		return nil, resp, NewJiraError(resp, err)
 	}
-	return linkTypeList, resp, nil
+	return linkTypeList.IssueLinkTypes, resp, nil
 }
 
 // GetList wraps GetListWithContext using the background context.
