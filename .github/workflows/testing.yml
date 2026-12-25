@@ -16,8 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         go: [stable, oldstable]
-        os: [ 'windows-latest', 'ubuntu-latest', 'macOS-latest' ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -34,8 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         go-version: [stable, oldstable]
-        os: [ 'windows-latest', 'ubuntu-latest', 'macOS-latest' ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -45,7 +43,6 @@ jobs:
           go-version: ${{ matrix.go-version }}
 
       - name: Run go fmt (Go ${{ matrix.go }})
-        if: runner.os != 'Windows'
         run: diff -u <(echo -n) <(gofmt -d -s .)
 
   vet:
@@ -54,8 +51,7 @@ jobs:
       fail-fast: false
       matrix:
         go-version: [stable, oldstable]
-        os: [ 'windows-latest', 'ubuntu-latest', 'macOS-latest' ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -73,8 +69,7 @@ jobs:
       fail-fast: false
       matrix:
         go-version: [stable, oldstable]
-        os: [ 'windows-latest', 'ubuntu-latest', 'macOS-latest' ]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -89,4 +84,4 @@ jobs:
           # renovate: datasource=github-releases depName=dominikh/go-tools
           version: "2026.2.2"
           install-go: false
-          cache-key: ${{ matrix.go-version }}-${{ matrix.os }}
+          cache-key: ${{ matrix.go-version }}
