@@ -29,6 +29,7 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * Cloud/User: Renamed `User.GetSelf` to `User.GetCurrentUser`
 * Cloud/Group: Renamed `Group.Add` to `Group.AddUserByGroupName`
 * Cloud/Group: Renamed `Group.Remove` to `Group.RemoveUserByGroupName`
+* Cloud/Issue: `Issue.Search` and `Issue.SearchPages` use `/rest/api/2/search/jql`, because Atlassian is removing `/rest/api/2/search`. They take `SearchOptionsV2` and page with `NextPageToken`; `StartAt` and `Total` are not available anymore ([#738](https://github.com/andygrunwald/go-jira/issues/738))
 
 ### Features
 
