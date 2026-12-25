@@ -73,6 +73,12 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * Dependencies: Removed `golang.org/x/term`, because only the examples used it ([#709](https://github.com/andygrunwald/go-jira/pull/709))
 * CI: Tests run on Linux only. The Windows and macOS jobs have been removed ([#778](https://github.com/andygrunwald/go-jira/pull/778))
 
+## [1.17.3](https://github.com/andygrunwald/go-jira/compare/v1.17.2...v1.17.3) (2026-12-25)
+
+### Bug Fixes
+
+* `IssueService.GetWatchers()` no longer panics for watchers without an account ID, which affected every issue with watchers on Jira Server and Data Center ([#743](https://github.com/andygrunwald/go-jira/issues/743))
+
 ## [1.17.2](https://github.com/andygrunwald/go-jira/compare/v1.17.1...v1.17.2) (2026-12-25)
 
 ### Documentation
