@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.17.2](https://github.com/andygrunwald/go-jira/compare/v1.17.1...v1.17.2) (2026-12-25)
+
+### Documentation
+
+* README: Replaced the import path `gopkg.in/andygrunwald/go-jira.v1`, which Go rejects, with `github.com/andygrunwald/go-jira` ([#782](https://github.com/andygrunwald/go-jira/pull/782))
+
 ## [1.17.1](https://github.com/andygrunwald/go-jira/compare/v1.17.0...v1.17.1) (2026-12-25)
 
 ### Bug Fixes
