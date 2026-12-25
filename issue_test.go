@@ -1664,6 +1664,38 @@ func TestIssueService_DeprecatedGetWatchers(t *testing.T) {
 	}
 }
 
+func TestIssueService_GetWatchers_WithoutAccountID(t *testing.T) {
+	setup()
+	defer teardown()
+	testMux.HandleFunc("/rest/api/2/issue/10002/watchers", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, "GET")
+
+		fmt.Fprint(w, `{"isWatching":false,"watchCount":2,"watchers":[
+			{"self":"http://www.example.com/jira/rest/api/2/user?username=fred","name":"fred","key":"JIRAUSER10100","emailAddress":"fred@example.com","displayName":"Fred F. User","active":true},
+			{"displayName":"Former user","active":false}]}`)
+	})
+
+	watchers, _, err := testClient.Issue.GetWatchers("10002")
+	if err != nil {
+		t.Fatalf("Error given: %s", err)
+	}
+
+	want := &[]User{
+		{
+			Self:         "http://www.example.com/jira/rest/api/2/user?username=fred",
+			Name:         "fred",
+			Key:          "JIRAUSER10100",
+			EmailAddress: "fred@example.com",
+			DisplayName:  "Fred F. User",
+			Active:       true,
+		},
+		{DisplayName: "Former user"},
+	}
+	if !cmp.Equal(watchers, want) {
+		t.Errorf("unexpected watchers: %s", cmp.Diff(want, watchers))
+	}
+}
+
 func TestIssueService_UpdateAssignee(t *testing.T) {
 	setup()
 	defer teardown()

@@ -1548,6 +1548,8 @@ func (s *IssueService) Delete(issueID string) (*Response, error) {
 
 // GetWatchersWithContext wil return all the users watching/observing the given issue
 //
+// Watchers without an account ID are returned with the data that is part of the watchers response.
+//
 // Jira API docs: https://docs.atlassian.com/software/jira/docs/api/REST/latest/#api/2/issue-getIssueWatchers
 func (s *IssueService) GetWatchersWithContext(ctx context.Context, issueID string) (*[]User, *Response, error) {
 	watchesAPIEndpoint := fmt.Sprintf("rest/api/2/issue/%s/watchers", issueID)
@@ -1557,7 +1559,9 @@ func (s *IssueService) GetWatchersWithContext(ctx context.Context, issueID strin
 		return nil, nil, err
 	}
 
-	watches := new(Watches)
+	watches := new(struct {
+		Watchers []User `json:"watchers"`
+	})
 	resp, err := s.client.Do(req, watches)
 	if err != nil {
 		return nil, nil, NewJiraError(resp, err)
@@ -1565,12 +1569,15 @@ func (s *IssueService) GetWatchersWithContext(ctx context.Context, issueID strin
 
 	result := []User{}
 	for _, watcher := range watches.Watchers {
+		if watcher.AccountID == "" {
+			result = append(result, watcher)
+			continue
+		}
+
 		var user *User
-		if watcher.AccountID != "" {
-			user, resp, err = s.client.User.GetByAccountID(watcher.AccountID)
-			if err != nil {
-				return nil, resp, NewJiraError(resp, err)
-			}
+		user, resp, err = s.client.User.GetByAccountID(watcher.AccountID)
+		if err != nil {
+			return nil, resp, NewJiraError(resp, err)
 		}
 		result = append(result, *user)
 	}
