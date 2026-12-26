@@ -296,15 +296,14 @@ func TestServiceDeskService_RemoveCustomers(t *testing.T) {
 				testMethod(t, r, http.MethodDelete)
 				testRequestURL(t, r, fmt.Sprintf("/rest/servicedeskapi/servicedesk/%v/customer", test.serviceDeskID))
 
-				var payload struct {
-					AccountIDs []string `json:"accountIds"`
-				}
+				// A map, because struct fields match JSON names case-insensitively
+				var payload map[string][]string
 
 				if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 					t.Fatal(err)
 				}
 
-				gotAccountIDs = append(gotAccountIDs, payload.AccountIDs...)
+				gotAccountIDs = append(gotAccountIDs, payload["accountIds"]...)
 
 				w.WriteHeader(http.StatusNoContent)
 			})
