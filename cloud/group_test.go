@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"reflect"
 	"testing"
 )
 
@@ -93,5 +94,29 @@ func TestGroupService_Remove(t *testing.T) {
 
 	if _, err := testClient.Group.RemoveUserByGroupName(context.Background(), "default", "5b10ac8d82e05b22cc7d4ef5"); err != nil {
 		t.Errorf("Error given: %s", err)
+	}
+}
+
+func TestGroupService_EscapesQueryValues(t *testing.T) {
+	setup()
+	defer teardown()
+
+	const groupName = "R&D + jira admins"
+	var gotGroupNames []string
+	testMux.HandleFunc("/rest/api/3/group/user", func(w http.ResponseWriter, r *http.Request) {
+		gotGroupNames = append(gotGroupNames, r.URL.Query().Get("groupname"))
+		fmt.Fprint(w, `{}`)
+	})
+
+	if _, _, err := testClient.Group.AddUserByGroupName(context.Background(), groupName, "fred"); err != nil {
+		t.Errorf("Error given: %s", err)
+	}
+	if _, err := testClient.Group.RemoveUserByGroupName(context.Background(), groupName, "fred"); err != nil {
+		t.Errorf("Error given: %s", err)
+	}
+
+	want := []string{groupName, groupName}
+	if !reflect.DeepEqual(gotGroupNames, want) {
+		t.Errorf("Group names: %q, want %q", gotGroupNames, want)
 	}
 }

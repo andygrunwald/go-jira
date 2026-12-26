@@ -319,7 +319,7 @@ func (s *UserService) Find(ctx context.Context, property string, tweaks ...UserS
 
 	var queryString = ""
 	for _, param := range search {
-		queryString += param.name + "=" + param.value + "&"
+		queryString += param.name + "=" + url.QueryEscape(param.value) + "&"
 	}
 
 	apiEndpoint := fmt.Sprintf("/rest/api/2/user/search?%s", queryString[:len(queryString)-1])

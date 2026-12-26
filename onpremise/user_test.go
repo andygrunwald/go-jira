@@ -151,7 +151,7 @@ func TestUserService_Find_Success(t *testing.T) {
 	defer teardown()
 	testMux.HandleFunc("/rest/api/2/user/search", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
-		testRequestURL(t, r, "/rest/api/2/user/search?query=fred@example.com")
+		testRequestURL(t, r, "/rest/api/2/user/search?query=fred%40example.com")
 
 		fmt.Fprint(w, `[{"self":"http://www.example.com/jira/rest/api/2/user?accountId=000000000000000000000000","key":"fred",
         "name":"fred","emailAddress":"fred@example.com","avatarUrls":{"48x48":"http://www.example.com/jira/secure/useravatar?size=large&ownerId=fred",
@@ -174,7 +174,7 @@ func TestUserService_Find_SuccessParams(t *testing.T) {
 	defer teardown()
 	testMux.HandleFunc("/rest/api/2/user/search", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
-		testRequestURL(t, r, "/rest/api/2/user/search?query=fred@example.com&startAt=100&maxResults=1000")
+		testRequestURL(t, r, "/rest/api/2/user/search?query=fred%40example.com&startAt=100&maxResults=1000")
 
 		fmt.Fprint(w, `[{"self":"http://www.example.com/jira/rest/api/2/user?query=fred","key":"fred",
         "name":"fred","emailAddress":"fred@example.com","avatarUrls":{"48x48":"http://www.example.com/jira/secure/useravatar?size=large&ownerId=fred",
@@ -189,5 +189,18 @@ func TestUserService_Find_SuccessParams(t *testing.T) {
 		t.Errorf("Error given: %s", err)
 	} else if user == nil {
 		t.Error("Expected user. User is nil")
+	}
+}
+
+func TestUserService_Find_EscapesQueryValues(t *testing.T) {
+	setup()
+	defer teardown()
+	testMux.HandleFunc("/rest/api/2/user/search", func(w http.ResponseWriter, r *http.Request) {
+		testRequestParams(t, r, map[string]string{"query": "fred+jira@example.com", "username": "R&D bot"})
+		fmt.Fprint(w, `[]`)
+	})
+
+	if _, _, err := testClient.User.Find(context.Background(), "fred+jira@example.com", WithUsername("R&D bot")); err != nil {
+		t.Errorf("Error given: %s", err)
 	}
 }
