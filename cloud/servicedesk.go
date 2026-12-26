@@ -152,7 +152,7 @@ func (s *ServiceDeskService) RemoveCustomers(ctx context.Context, serviceDeskID 
 	apiEndpoint := fmt.Sprintf("rest/servicedeskapi/servicedesk/%v/customer", serviceDeskID)
 
 	payload := struct {
-		AccountIDs []string `json:"accountIDs"`
+		AccountIDs []string `json:"accountIds"`
 	}{
 		AccountIDs: acountIDs,
 	}

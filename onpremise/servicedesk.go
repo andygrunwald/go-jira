@@ -112,19 +112,19 @@ func (s *ServiceDeskService) RemoveOrganization(ctx context.Context, serviceDesk
 	return resp, nil
 }
 
-// AddCustomers adds customers to the given service desk.
+// AddCustomers adds existing customers, given by their usernames, to the given service desk.
 //
-// https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-servicedesk/#api-rest-servicedeskapi-servicedesk-servicedeskid-customer-post
+// https://docs.atlassian.com/jira-servicedesk/REST/5.15.0/#servicedeskapi/servicedesk/{serviceDeskId}/customer-addCustomers
 //
 // TODO Double check this method if this works as expected, is using the latest API and the response is complete
 // This double check effort is done for v2 - Remove this two lines if this is completed.
-func (s *ServiceDeskService) AddCustomers(ctx context.Context, serviceDeskID interface{}, acountIDs ...string) (*Response, error) {
+func (s *ServiceDeskService) AddCustomers(ctx context.Context, serviceDeskID interface{}, usernames ...string) (*Response, error) {
 	apiEndpoint := fmt.Sprintf("rest/servicedeskapi/servicedesk/%v/customer", serviceDeskID)
 
 	payload := struct {
-		AccountIDs []string `json:"accountIds"`
+		Usernames []string `json:"usernames"`
 	}{
-		AccountIDs: acountIDs,
+		Usernames: usernames,
 	}
 	req, err := s.client.NewRequest(ctx, http.MethodPost, apiEndpoint, payload)
 	if err != nil {

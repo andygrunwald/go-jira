@@ -219,11 +219,11 @@ func TestServiceDeskService_AddCustomers(t *testing.T) {
 			defer teardown()
 
 			var (
-				wantAccountIDs = []string{
-					"qm:a713c8ea-1075-4e30-9d96-891a7d181739:5ad6d3a01db05e2a66fa80bd",
-					"qm:a713c8ea-1075-4e30-9d96-891a7d181739:5ad6d3581db05e2a66fa80b",
+				wantUsernames = []string{
+					"joe",
+					"john",
 				}
-				gotAccountIDs []string
+				gotUsernames []string
 			)
 
 			testMux.HandleFunc(fmt.Sprintf("/rest/servicedeskapi/servicedesk/%v/customer", test.serviceDeskID), func(w http.ResponseWriter, r *http.Request) {
@@ -231,33 +231,33 @@ func TestServiceDeskService_AddCustomers(t *testing.T) {
 				testRequestURL(t, r, fmt.Sprintf("/rest/servicedeskapi/servicedesk/%v/customer", test.serviceDeskID))
 
 				var payload struct {
-					AccountIDs []string `json:"accountIds"`
+					Usernames []string `json:"usernames"`
 				}
 
 				if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 					t.Fatal(err)
 				}
 
-				gotAccountIDs = append(gotAccountIDs, payload.AccountIDs...)
+				gotUsernames = append(gotUsernames, payload.Usernames...)
 
 				w.WriteHeader(http.StatusNoContent)
 			})
 
-			_, err := testClient.ServiceDesk.AddCustomers(context.Background(), test.serviceDeskID, wantAccountIDs...)
+			_, err := testClient.ServiceDesk.AddCustomers(context.Background(), test.serviceDeskID, wantUsernames...)
 
 			if err != nil {
 				t.Errorf("Error given: %s", err)
 			}
 
-			if want, got := len(wantAccountIDs), len(gotAccountIDs); want != got {
-				t.Fatalf("want account id length: %d, got %d", want, got)
+			if want, got := len(wantUsernames), len(gotUsernames); want != got {
+				t.Fatalf("want username length: %d, got %d", want, got)
 			}
 
-			sort.Strings(wantAccountIDs)
-			sort.Strings(gotAccountIDs)
+			sort.Strings(wantUsernames)
+			sort.Strings(gotUsernames)
 
-			if !reflect.DeepEqual(wantAccountIDs, gotAccountIDs) {
-				t.Fatalf("want account ids: %v, got %v", wantAccountIDs, gotAccountIDs)
+			if !reflect.DeepEqual(wantUsernames, gotUsernames) {
+				t.Fatalf("want usernames: %v, got %v", wantUsernames, gotUsernames)
 			}
 		})
 	}
