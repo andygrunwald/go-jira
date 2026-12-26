@@ -34,14 +34,14 @@ type RequestDate struct {
 	ISO8601  string `json:"iso8601,omitempty" structs:"iso8601,omitempty"`
 	Jira     string `json:"jira,omitempty" structs:"jira,omitempty"`
 	Friendly string `json:"friendly,omitempty" structs:"friendly,omitempty"`
-	Epoch    int64  `json:"epoch,omitempty" structs:"epoch,omitempty"`
+	Epoch    int64  `json:"epochMillis,omitempty" structs:"epochMillis,omitempty"`
 }
 
 // RequestStatus is the status for a request.
 type RequestStatus struct {
-	Status   string
-	Category string
-	Date     RequestDate
+	Status   string      `json:"status,omitempty" structs:"status,omitempty"`
+	Category string      `json:"statusCategory,omitempty" structs:"statusCategory,omitempty"`
+	Date     RequestDate `json:"statusDate,omitempty" structs:"statusDate,omitempty"`
 }
 
 // RequestComment is a comment for a request.

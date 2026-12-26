@@ -127,7 +127,7 @@ func TestRequestService_Create(t *testing.T) {
 		},
 	}
 
-	_, _, err := testClient.Request.Create(context.Background(), wantRequester, wantParticipants, request)
+	gotRequest, _, err := testClient.Request.Create(context.Background(), wantRequester, wantParticipants, request)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,6 +138,20 @@ func TestRequestService_Create(t *testing.T) {
 
 	if !reflect.DeepEqual(wantParticipants, gotParticipants) {
 		t.Fatalf("want participants: %v, got %v", wantParticipants, gotParticipants)
+	}
+
+	wantStatus := &RequestStatus{
+		Status:   "Waiting for Support",
+		Category: "NEW",
+		Date: RequestDate{
+			ISO8601:  "2015-10-08T14:01:00+0700",
+			Jira:     "2015-10-08T14:01:00.000+0700",
+			Friendly: "Today 14:01 PM",
+			Epoch:    1444287660000,
+		},
+	}
+	if !reflect.DeepEqual(wantStatus, gotRequest.Status) {
+		t.Fatalf("want status: %+v, got %+v", wantStatus, gotRequest.Status)
 	}
 }
 
