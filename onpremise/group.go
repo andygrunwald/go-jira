@@ -102,7 +102,7 @@ func (s *GroupService) Get(ctx context.Context, name string, options *GroupSearc
 // TODO Double check this method if this works as expected, is using the latest API and the response is complete
 // This double check effort is done for v2 - Remove this two lines if this is completed.
 func (s *GroupService) Add(ctx context.Context, groupname string, username string) (*Group, *Response, error) {
-	apiEndpoint := fmt.Sprintf("/rest/api/2/group/user?groupname=%s", groupname)
+	apiEndpoint := fmt.Sprintf("/rest/api/2/group/user?groupname=%s", url.QueryEscape(groupname))
 	var user struct {
 		Name string `json:"name"`
 	}
@@ -130,7 +130,7 @@ func (s *GroupService) Add(ctx context.Context, groupname string, username strin
 // TODO Double check this method if this works as expected, is using the latest API and the response is complete
 // This double check effort is done for v2 - Remove this two lines if this is completed.
 func (s *GroupService) Remove(ctx context.Context, groupname string, username string) (*Response, error) {
-	apiEndpoint := fmt.Sprintf("/rest/api/2/group/user?groupname=%s&username=%s", groupname, username)
+	apiEndpoint := fmt.Sprintf("/rest/api/2/group/user?groupname=%s&username=%s", url.QueryEscape(groupname), url.QueryEscape(username))
 	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndpoint, nil)
 	if err != nil {
 		return nil, err

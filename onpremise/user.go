@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 )
 
 // UserService handles users for the Jira instance / API.
@@ -275,7 +276,7 @@ func (s *UserService) Find(ctx context.Context, property string, tweaks ...userS
 
 	var queryString = ""
 	for _, param := range search {
-		queryString += param.name + "=" + param.value + "&"
+		queryString += param.name + "=" + url.QueryEscape(param.value) + "&"
 	}
 
 	apiEndpoint := fmt.Sprintf("/rest/api/2/user/search?%s", queryString[:len(queryString)-1])

@@ -102,7 +102,7 @@ func (s *GroupService) Get(ctx context.Context, name string, options *GroupSearc
 //
 // Jira API docs: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-groups/#api-rest-api-3-group-user-post
 func (s *GroupService) AddUserByGroupName(ctx context.Context, groupName string, accountID string) (*Group, *Response, error) {
-	apiEndpoint := fmt.Sprintf("/rest/api/3/group/user?groupname=%s", groupName)
+	apiEndpoint := fmt.Sprintf("/rest/api/3/group/user?groupname=%s", url.QueryEscape(groupName))
 	var user struct {
 		AccountID string `json:"accountId"`
 	}
@@ -130,7 +130,7 @@ func (s *GroupService) AddUserByGroupName(ctx context.Context, groupName string,
 // Jira API docs: https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-groups/#api-rest-api-3-group-user-delete
 // Caller must close resp.Body
 func (s *GroupService) RemoveUserByGroupName(ctx context.Context, groupName string, accountID string) (*Response, error) {
-	apiEndpoint := fmt.Sprintf("/rest/api/3/group/user?groupname=%s&accountId=%s", groupName, accountID)
+	apiEndpoint := fmt.Sprintf("/rest/api/3/group/user?groupname=%s&accountId=%s", url.QueryEscape(groupName), url.QueryEscape(accountID))
 	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndpoint, nil)
 	if err != nil {
 		return nil, err
