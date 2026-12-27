@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
 	"strings"
 )
 
@@ -16,10 +17,14 @@ type Error struct {
 	Errors        map[string]string `json:"errors"`
 }
 
-// NewJiraError creates a new jira Error
+// NewJiraError reads a Jira error response or returns the original error
+// if Do already tried to decode a successful response.
 func NewJiraError(resp *Response, httpError error) error {
 	if resp == nil {
 		return fmt.Errorf("no response returned: %w", httpError)
+	}
+	if httpError != nil && resp.Body == http.NoBody && CheckResponse(resp.Response) == nil {
+		return httpError
 	}
 
 	defer resp.Body.Close()

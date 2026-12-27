@@ -234,6 +234,8 @@ func (c *Client) NewMultiPartRequest(ctx context.Context, method, urlStr string,
 //
 // If the API responds with a non-2xx status code, the response is returned together with the error so it can be inspected.
 // Caller must close resp.Body in that case, and whenever v is nil.
+// If decoding a successful response fails, Do closes the body and returns the
+// response with http.NoBody and the original decoding error.
 func (c *Client) Do(req *http.Request, v interface{}) (*Response, error) {
 	httpResp, err := c.client.Do(req)
 	if err != nil {
@@ -248,9 +250,12 @@ func (c *Client) Do(req *http.Request, v interface{}) (*Response, error) {
 	}
 
 	if v != nil {
-		// Open a NewDecoder and defer closing the reader only if there is a provided interface to decode to
 		defer httpResp.Body.Close()
 		err = json.NewDecoder(httpResp.Body).Decode(v)
+		if err != nil {
+			// NewJiraError must not read the body again after Do closes it.
+			httpResp.Body = http.NoBody
+		}
 	}
 
 	resp := newResponse(httpResp, v)
