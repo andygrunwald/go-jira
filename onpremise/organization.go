@@ -71,11 +71,10 @@ func (s *OrganizationService) GetAllOrganizations(ctx context.Context, start int
 	}
 
 	req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	v := new(PagedDTO)
 	resp, err := s.client.Do(req, v)
@@ -102,11 +101,10 @@ func (s *OrganizationService) CreateOrganization(ctx context.Context, name strin
 	}
 
 	req, err := s.client.NewRequest(ctx, http.MethodPost, apiEndPoint, organization)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	o := new(Organization)
 	resp, err := s.client.Do(req, &o)
@@ -132,11 +130,10 @@ func (s *OrganizationService) GetOrganization(ctx context.Context, organizationI
 	apiEndPoint := fmt.Sprintf("rest/servicedeskapi/organization/%d", organizationID)
 
 	req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	o := new(Organization)
 	resp, err := s.client.Do(req, &o)
@@ -189,11 +186,10 @@ func (s *OrganizationService) GetPropertiesKeys(ctx context.Context, organizatio
 	apiEndPoint := fmt.Sprintf("rest/servicedeskapi/organization/%d/property", organizationID)
 
 	req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	pk := new(PropertyKeys)
 	resp, err := s.client.Do(req, &pk)
@@ -217,11 +213,10 @@ func (s *OrganizationService) GetProperty(ctx context.Context, organizationID in
 	apiEndPoint := fmt.Sprintf("rest/servicedeskapi/organization/%d/property/%s", organizationID, propertyKey)
 
 	req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	ep := new(EntityProperty)
 	resp, err := s.client.Do(req, &ep)
@@ -246,11 +241,10 @@ func (s *OrganizationService) SetProperty(ctx context.Context, organizationID in
 	apiEndPoint := fmt.Sprintf("rest/servicedeskapi/organization/%d/property/%s", organizationID, propertyKey)
 
 	req, err := s.client.NewRequest(ctx, http.MethodPut, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	resp, err := s.client.Do(req, nil)
 	if err != nil {
@@ -272,11 +266,10 @@ func (s *OrganizationService) DeleteProperty(ctx context.Context, organizationID
 	apiEndPoint := fmt.Sprintf("rest/servicedeskapi/organization/%d/property/%s", organizationID, propertyKey)
 
 	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	resp, err := s.client.Do(req, nil)
 	if err != nil {
@@ -301,11 +294,10 @@ func (s *OrganizationService) GetUsers(ctx context.Context, organizationID int, 
 	apiEndPoint := fmt.Sprintf("rest/servicedeskapi/organization/%d/user?start=%d&limit=%d", organizationID, start, limit)
 
 	req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	users := new(PagedDTO)
 	resp, err := s.client.Do(req, &users)
@@ -353,11 +345,10 @@ func (s *OrganizationService) RemoveUsers(ctx context.Context, organizationID in
 	apiEndPoint := fmt.Sprintf("rest/servicedeskapi/organization/%d/user", organizationID)
 
 	req, err := s.client.NewRequest(ctx, http.MethodDelete, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	resp, err := s.client.Do(req, nil)
 	if err != nil {

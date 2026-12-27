@@ -59,6 +59,7 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 * README: The installation and the examples show v2, and the minimum Go version is 1.21
 * On-Premise/Authentication: `AcquireSessionCookie`, `Logout` and `GetCurrentUser` now close the response body when Jira responds with a non-2xx status code
 * On-Premise/Authentication: `GetCurrentUser` works with every authentication type, not only with session authentication ([#767](https://github.com/andygrunwald/go-jira/pull/767))
+* `ServiceDesk.GetOrganizations` and the `Organization` methods return an error instead of panicking when the request can't be created ([#796](https://github.com/andygrunwald/go-jira/pull/796))
 
 ### API-Endpoints
 
