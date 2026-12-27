@@ -2,6 +2,7 @@ package onpremise
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -28,6 +29,22 @@ func TestError_NewJiraError(t *testing.T) {
 
 	if !strings.Contains(err.Error(), "Issue does not exist") {
 		t.Errorf("Expected issue message. Got: %s", err.Error())
+	}
+}
+
+func TestError_ResponseTypeMismatch(t *testing.T) {
+	setup()
+	defer teardown()
+
+	testMux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"id":[]}`)
+	})
+
+	_, _, err := testClient.Issue.Get(context.Background(), "TEST-1", nil)
+	var typeErr *json.UnmarshalTypeError
+	if !errors.As(err, &typeErr) {
+		t.Fatalf("expected a JSON type error, got %v", err)
 	}
 }
 

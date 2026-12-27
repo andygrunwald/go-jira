@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -28,6 +29,24 @@ func TestError_NewJiraError(t *testing.T) {
 
 	if !strings.Contains(err.Error(), "Issue does not exist") {
 		t.Errorf("Expected issue message. Got: %s", err.Error())
+	}
+}
+
+func TestError_TruncatedResponse(t *testing.T) {
+	setup()
+	defer teardown()
+
+	testMux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"id":`)
+	})
+
+	_, resp, err := testClient.Issue.Get(context.Background(), "TEST-1", nil)
+	if !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatalf("expected unexpected EOF, got %v", err)
+	}
+	if resp == nil || resp.StatusCode != http.StatusOK {
+		t.Fatal("expected the original successful HTTP response")
 	}
 }
 
