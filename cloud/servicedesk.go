@@ -32,11 +32,10 @@ func (s *ServiceDeskService) GetOrganizations(ctx context.Context, serviceDeskID
 	}
 
 	req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndPoint, nil)
-	req.Header.Set("Accept", "application/json")
-
 	if err != nil {
 		return nil, nil, err
 	}
+	req.Header.Set("Accept", "application/json")
 
 	orgs := new(PagedDTO)
 	resp, err := s.client.Do(req, &orgs)

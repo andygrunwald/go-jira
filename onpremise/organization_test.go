@@ -324,3 +324,36 @@ func TestOrganizationService_RemoveUsers(t *testing.T) {
 		t.Errorf("Error given: %s", err)
 	}
 }
+
+func TestOrganizationMethods_InvalidRequest(t *testing.T) {
+	setup()
+	defer teardown()
+	// a request can't be created for this host
+	testClient.BaseURL.Host = "invalid host"
+
+	ctx := context.Background()
+	organization, serviceDesk := testClient.Organization, testClient.ServiceDesk
+	tests := map[string]func() error{
+		"GetAllOrganizations": func() error { _, _, err := organization.GetAllOrganizations(ctx, 0, 50, ""); return err },
+		"CreateOrganization":  func() error { _, _, err := organization.CreateOrganization(ctx, "MyOrg"); return err },
+		"GetOrganization":     func() error { _, _, err := organization.GetOrganization(ctx, 1); return err },
+		"DeleteOrganization":  func() error { _, err := organization.DeleteOrganization(ctx, 1); return err },
+		"GetPropertiesKeys":   func() error { _, _, err := organization.GetPropertiesKeys(ctx, 1); return err },
+		"GetProperty":         func() error { _, _, err := organization.GetProperty(ctx, 1, "key"); return err },
+		"SetProperty":         func() error { _, err := organization.SetProperty(ctx, 1, "key"); return err },
+		"DeleteProperty":      func() error { _, err := organization.DeleteProperty(ctx, 1, "key"); return err },
+		"GetUsers":            func() error { _, _, err := organization.GetUsers(ctx, 1, 0, 50); return err },
+		"AddUsers":            func() error { _, err := organization.AddUsers(ctx, 1, OrganizationUsersDTO{}); return err },
+		"RemoveUsers":         func() error { _, err := organization.RemoveUsers(ctx, 1, OrganizationUsersDTO{}); return err },
+		"GetOrganizations":    func() error { _, _, err := serviceDesk.GetOrganizations(ctx, 1, 0, 50, ""); return err },
+		"AddOrganization":     func() error { _, err := serviceDesk.AddOrganization(ctx, 1, 1); return err },
+		"RemoveOrganization":  func() error { _, err := serviceDesk.RemoveOrganization(ctx, 1, 1); return err },
+	}
+	for name, call := range tests {
+		t.Run(name, func(t *testing.T) {
+			if err := call(); err == nil {
+				t.Error("Expected an error, got nil")
+			}
+		})
+	}
+}
