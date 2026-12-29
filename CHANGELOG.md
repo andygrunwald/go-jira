@@ -50,6 +50,7 @@ For detailed migration instructions from v1.x to v2.0, see [MIGRATE.md](MIGRATE.
 
 ### Bug Fixes
 
+* Creating or updating an issue no longer adds a `Password` field to nested users such as the assignee and reporter ([#628](https://github.com/andygrunwald/go-jira/issues/628))
 * `IssueLinkType.GetList` reads the response format that Jira returns, instead of failing on every call ([#739](https://github.com/andygrunwald/go-jira/pull/739))
 * `Issue.GetWatchers` no longer panics for watchers without an account ID, which affected every issue with watchers on Jira On-Premise ([#743](https://github.com/andygrunwald/go-jira/issues/743))
 * `IssueFields.Creator` uses the correct JSON name `creator` ([#698](https://github.com/andygrunwald/go-jira/pull/698))

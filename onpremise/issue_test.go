@@ -137,6 +137,23 @@ func TestIssueService_Update(t *testing.T) {
 		testMethod(t, r, http.MethodPut)
 		testRequestURL(t, r, "/rest/api/2/issue/PROJ-9001")
 
+		// Decode the wire format directly. Decoding into User would hide unexpected fields.
+		var body struct {
+			Fields map[string]any `json:"fields"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode issue request: %v", err)
+			return
+		}
+		want := map[string]any{
+			"description": "example bug report",
+			"assignee":    map[string]any{"name": "alice"},
+			"reporter":    map[string]any{"name": "bob"},
+		}
+		if diff := cmp.Diff(want, body.Fields); diff != "" {
+			t.Errorf("unexpected issue fields (-want +got):\n%s", diff)
+		}
+
 		w.WriteHeader(http.StatusNoContent)
 	})
 
@@ -144,6 +161,8 @@ func TestIssueService_Update(t *testing.T) {
 		Key: "PROJ-9001",
 		Fields: &IssueFields{
 			Description: "example bug report",
+			Assignee:    &User{Name: "alice"},
+			Reporter:    &User{Name: "bob", Password: "not-for-issue-fields"},
 		},
 	}
 	issue, _, err := testClient.Issue.Update(context.Background(), i, nil)
