@@ -279,7 +279,7 @@ type Response struct {
 	MaxResults int
 	Total      int
 
-	// *searchResultV2
+	// *searchResultV2 and *IssuesInSprintResult
 	IsLast        bool
 	NextPageToken string
 }
@@ -295,6 +295,9 @@ func newResponse(r *http.Response, v interface{}) *Response {
 func (r *Response) populatePageValues(v interface{}) {
 	switch value := v.(type) {
 	case *searchResultV2:
+		r.IsLast = value.IsLast
+		r.NextPageToken = value.NextPageToken
+	case *IssuesInSprintResult:
 		r.IsLast = value.IsLast
 		r.NextPageToken = value.NextPageToken
 	case *groupMembersResult:

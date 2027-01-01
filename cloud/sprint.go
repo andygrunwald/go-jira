@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 
 	"github.com/google/go-querystring/query"
 )
@@ -20,6 +21,11 @@ type IssuesWrapper struct {
 // IssuesInSprintResult represents a wrapper struct for search result
 type IssuesInSprintResult struct {
 	Issues []Issue `json:"issues"`
+
+	// IsLast: Indicates whether this is the last page of the paginated response.
+	IsLast bool `json:"isLast"`
+	// NextPageToken: Token to fetch the next page. Empty on the last page.
+	NextPageToken string `json:"nextPageToken"`
 }
 
 // MoveIssuesToSprint moves issues to a sprint, for a given sprint Id.
@@ -53,26 +59,40 @@ func (s *SprintService) MoveIssuesToSprint(ctx context.Context, sprintID int, is
 // This only includes issues that the user has permission to view.
 // By default, the returned issues are ordered by rank.
 //
-// Jira API Docs: https://docs.atlassian.com/jira-software/REST/cloud/#agile/1.0/sprint-getIssuesForSprint
+// Jira returns the issues in pages. This method requests all of them, one after the other.
+// The returned Response is the one of the last request.
+//
+// Jira API docs: https://developer.atlassian.com/cloud/jira/software/rest/api-group-sprint/#api-rest-software-1-0-sprint-sprintid-issue-get
 //
 // TODO Double check this method if this works as expected, is using the latest API and the response is complete
 // This double check effort is done for v2 - Remove this two lines if this is completed.
 func (s *SprintService) GetIssuesForSprint(ctx context.Context, sprintID int) ([]Issue, *Response, error) {
-	apiEndpoint := fmt.Sprintf("rest/agile/1.0/sprint/%d/issue", sprintID)
+	apiEndpoint := fmt.Sprintf("rest/software/1.0/sprint/%d/issue", sprintID)
 
-	req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndpoint, nil)
+	issues := []Issue{}
+	pageToken := ""
+	for {
+		req, err := s.client.NewRequest(ctx, http.MethodGet, apiEndpoint, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		if pageToken != "" {
+			req.URL.RawQuery = url.Values{"nextPageToken": {pageToken}}.Encode()
+		}
 
-	if err != nil {
-		return nil, nil, err
+		result := new(IssuesInSprintResult)
+		resp, err := s.client.Do(req, result)
+		if err != nil {
+			return nil, resp, NewJiraError(resp, err)
+		}
+		issues = append(issues, result.Issues...)
+
+		// The last page has no token. A page without issues is not necessarily the last one.
+		if result.NextPageToken == "" {
+			return issues, resp, nil
+		}
+		pageToken = result.NextPageToken
 	}
-
-	result := new(IssuesInSprintResult)
-	resp, err := s.client.Do(req, result)
-	if err != nil {
-		err = NewJiraError(resp, err)
-	}
-
-	return result.Issues, resp, err
 }
 
 // GetIssue returns a full representation of the issue for the given issue key.

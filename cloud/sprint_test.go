@@ -43,7 +43,7 @@ func TestSprintService_MoveIssuesToSprint(t *testing.T) {
 func TestSprintService_GetIssuesForSprint(t *testing.T) {
 	setup()
 	defer teardown()
-	testapiEndpoint := "/rest/agile/1.0/sprint/123/issue"
+	testapiEndpoint := "/rest/software/1.0/sprint/123/issue"
 
 	raw, err := os.ReadFile("../testing/mock-data/issues_in_sprint.json")
 	if err != nil {
@@ -66,6 +66,70 @@ func TestSprintService_GetIssuesForSprint(t *testing.T) {
 		t.Errorf("Expect there to be 1 issue in the sprint, found %v", len(issues))
 	}
 
+}
+
+func TestSprintService_GetIssuesForSprint_Pages(t *testing.T) {
+	setup()
+	defer teardown()
+
+	// The second page has no issues, but it is not the last one.
+	pages := map[string]string{
+		"":     `{"isLast":false,"nextPageToken":"a+b=","issues":[{"key":"KEY-1"},{"key":"KEY-2"}]}`,
+		"a+b=": `{"isLast":false,"nextPageToken":"c","issues":[]}`,
+		"c":    `{"isLast":true,"issues":[{"key":"KEY-3"}]}`,
+	}
+	requests := 0
+	testMux.HandleFunc("/rest/software/1.0/sprint/123/issue", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r, http.MethodGet)
+		requests++
+		page, ok := pages[r.URL.Query().Get("nextPageToken")]
+		if !ok {
+			t.Errorf("Unexpected query %q", r.URL.RawQuery)
+		}
+		fmt.Fprint(w, page)
+	})
+
+	issues, resp, err := testClient.Sprint.GetIssuesForSprint(context.Background(), 123)
+	if err != nil {
+		t.Fatalf("Error given: %v", err)
+	}
+	keys := []string{}
+	for _, issue := range issues {
+		keys = append(keys, issue.Key)
+	}
+	if want := []string{"KEY-1", "KEY-2", "KEY-3"}; !reflect.DeepEqual(keys, want) {
+		t.Errorf("Expected issues %v, got %v", want, keys)
+	}
+	if requests != len(pages) {
+		t.Errorf("Expected %d requests, got %d", len(pages), requests)
+	}
+	if !resp.IsLast || resp.NextPageToken != "" {
+		t.Errorf("Expected the response of the last page, got IsLast %v and token %q", resp.IsLast, resp.NextPageToken)
+	}
+}
+
+func TestSprintService_GetIssuesForSprint_ErrorOnLaterPage(t *testing.T) {
+	setup()
+	defer teardown()
+
+	testMux.HandleFunc("/rest/software/1.0/sprint/123/issue", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("nextPageToken") != "" {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		fmt.Fprint(w, `{"isLast":false,"nextPageToken":"a","issues":[{"key":"KEY-1"}]}`)
+	})
+
+	issues, resp, err := testClient.Sprint.GetIssuesForSprint(context.Background(), 123)
+	if err == nil {
+		t.Error("Expected an error, got none")
+	}
+	if issues != nil {
+		t.Errorf("Expected no partial list, got %d issues", len(issues))
+	}
+	if resp == nil || resp.StatusCode != http.StatusInternalServerError {
+		t.Errorf("Expected the response of the failed request, got %v", resp)
+	}
 }
 
 func TestSprintService_GetIssue(t *testing.T) {
